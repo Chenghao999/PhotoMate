@@ -72,10 +72,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_PASSWORD: ${{ secrets.WIN_CSC_PASSWORD }}
-          CSC_LINK: ${{ secrets.WIN_CSC_LINK != '' && format('{0}/cert.pfx', runner.temp) || '' }}
-          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_PASSWORD }}
         run: |
-          if [ -n "$WIN_CSC_LINK" ]; then echo "$WIN_CSC_LINK" | base64 --decode > "$RUNNER_TEMP/cert.pfx"; fi
+          if [ -n "$WIN_CSC_LINK" ]; then
+            echo "$WIN_CSC_LINK" | base64 --decode > "$RUNNER_TEMP/cert.pfx"
+            export CSC_LINK="$RUNNER_TEMP/cert.pfx"
+            export CSC_KEY_PASSWORD="$WIN_CSC_PASSWORD"
+          else
+            unset WIN_CSC_LINK WIN_CSC_PASSWORD
+          fi
           pnpm exec electron-builder --win --publish always
 
       - name: Package & publish (Linux)
