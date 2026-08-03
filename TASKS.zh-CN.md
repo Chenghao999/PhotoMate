@@ -91,7 +91,7 @@
 
 ## 阶段 7 — 打包发布
 
-- [x] GitHub Actions 自动发布：推送 `v*` 标签自动构建 `.dmg` / `.exe` 并生成 GitHub Release
+- [x] GitHub Actions 自动发布：推送 `v*` 标签自动构建 `.dmg` / `.exe` / `.AppImage`+`.deb` 并生成 GitHub Release
 - [x] 打包检查脚本（`verify:dist`）与 macOS 免账号 ad-hoc 签名（`sign:mac`）
 - [x] 代码签名与公证接入（`CSC_LINK` / `WIN_CSC_LINK` / `APPLE_*` secrets；提供证书即可启用）
 - [ ] 配置 macOS 签名（Apple Developer 证书）

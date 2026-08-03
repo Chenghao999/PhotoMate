@@ -152,6 +152,7 @@ pnpm dist
 # Package a specific platform
 pnpm dist:mac
 pnpm dist:win
+pnpm dist:linux
 
 # Verify the packaged app (runs automatically with dist/dist:mac)
 pnpm verify:dist
@@ -237,6 +238,7 @@ CREATE TABLE tags (
 |----------|--------|-------|
 | macOS | `.dmg` + `.app` | Universal (Apple Silicon & Intel) |
 | Windows | `.exe` (NSIS) | x64 |
+| Linux | `.AppImage` + `.deb` | x64 |
 
 ## Automatic Release (GitHub Actions)
 
@@ -250,7 +252,7 @@ The repo includes `.github/workflows/release.yml`, which builds and publishes in
 Notes:
 
 - `GITHUB_TOKEN` is used automatically (requires "Read and write" workflow permissions in repo settings → Actions → General)
-- Pushing a tag (e.g. `v0.2.0`) builds both macOS (`.dmg`) and Windows (`.exe`) and uploads both to the Release
+- Pushing a tag (e.g. `v0.2.0`) builds macOS (`.dmg`), Windows (`.exe`) and Linux (`.AppImage`/`.deb`) and uploads all of them to the Release
 - Builds are unsigned by default; macOS shows a Gatekeeper warning. Add signing secrets to enable real signatures — see below
 - Local packaging is still available with `pnpm dist` (outputs to `release/`)
 

@@ -50,12 +50,13 @@ pnpm build          # 生产构建
 pnpm dist           # 打包当前平台
 pnpm dist:mac       # 打包 macOS（.dmg）+ ad-hoc 签名 + 检查
 pnpm dist:win       # 打包 Windows（.exe，NSIS）
+pnpm dist:linux     # 打包 Linux（AppImage、.deb）
 ```
 
 说明：
 
 - `dist` / `dist:mac` 会随后运行 `verify:dist`，检查所有运行时依赖与原生模块（better-sqlite3、sharp/libvips、exiftool）是否完整进包。
-- **Windows**：本机打包 NSIS `.exe` 需要安装 [Wine](https://www.winehq.org/)（`brew install --cask wine-stable`）；最简单的方式是让 CI 构建——推送 `v*` 标签即可（见下）。
+- **Windows / Linux**：本机打 `.exe` 需要 [Wine](https://www.winehq.org/)（`brew install --cask wine-stable`），打 AppImage/`.deb` 需要 Linux 机器；最简单的方式是让 CI 构建三个平台——推送 `v*` 标签即可（见下）。
 - **没有 Apple 开发者账号？** `dist:mac` 会对应用做 ad-hoc 签名（`sign:mac`）并清除隔离属性，你可以在自己的 Mac 上正常打开。要面向所有人正式签名/公证，配置证书 secrets（`CSC_LINK`、`CSC_KEY_PASSWORD`、`APPLE_*`）即可——见 DEVELOPMENT.md → 代码签名与公证。
 
 ### 🔄 自动发布

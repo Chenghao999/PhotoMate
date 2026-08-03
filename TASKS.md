@@ -91,7 +91,7 @@ Each phase ends with a runnable product. The next minor version (v0.2) delivers 
 
 ## Phase 7 — Packaging & Release
 
-- [x] GitHub Actions auto-release: pushing a `v*` tag builds `.dmg` / `.exe` and creates a GitHub Release
+- [x] GitHub Actions auto-release: pushing a `v*` tag builds `.dmg` / `.exe` / `.AppImage`+`.deb` and creates a GitHub Release
 - [x] Pre/post-packaging checks (`verify:dist`) and no-account ad-hoc signing for macOS (`sign:mac`)
 - [x] Code signing & notarization wiring (`CSC_LINK` / `WIN_CSC_LINK` / `APPLE_*` secrets; provide certificates to enable)
 - [ ] macOS signing (Apple Developer certificate)

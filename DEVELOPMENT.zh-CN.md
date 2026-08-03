@@ -152,6 +152,7 @@ pnpm dist
 # 打包指定平台
 pnpm dist:mac
 pnpm dist:win
+pnpm dist:linux
 
 # 检查打包产物（dist / dist:mac 会自动运行）
 pnpm verify:dist
@@ -237,6 +238,7 @@ CREATE TABLE tags (
 |------|------|------|
 | macOS | `.dmg` + `.app` | 支持 Apple Silicon & Intel 通用包 |
 | Windows | `.exe` (NSIS 安装包) | 支持 x64 |
+| Linux | `.AppImage` + `.deb` | 支持 x64 |
 
 ## 自动发布（GitHub Actions）
 
@@ -250,7 +252,7 @@ CREATE TABLE tags (
 说明：
 
 - 使用自动的 `GITHUB_TOKEN`（需要在仓库 Settings → Actions → General 开启 “Read and write” 工作流权限）
-- 推送标签（如 `v0.2.0`）会同时构建 macOS（`.dmg`）与 Windows（`.exe`）并上传到同一个 Release
+- 推送标签（如 `v0.2.0`）会同时构建 macOS（`.dmg`）、Windows（`.exe`）与 Linux（`.AppImage`/`.deb`）并上传到同一个 Release
 - 默认未签名；macOS 会弹出 Gatekeeper 安全提示。配置签名 secrets 后即可正式签名——见下
 - 本地打包仍可用 `pnpm dist`（产物在 `release/`）
 

@@ -10,6 +10,7 @@
     "dist": "pnpm build && electron-builder --publish never && pnpm verify:dist",
     "dist:mac": "pnpm build && electron-builder --mac --publish never && pnpm sign:mac && pnpm verify:dist",
     "dist:win": "pnpm build && electron-builder --win --publish never",
+    "dist:linux": "pnpm build && electron-builder --linux --publish never",
     "sign:mac": "bash scripts/sign-mac.sh",
     "verify:dist": "node scripts/verify-package.cjs",
     "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
@@ -84,6 +85,14 @@
       "target": [
         "nsis"
       ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Graphics",
+      "maintainer": "PhotoMate"
     },
     "publish": {
       "provider": "github",
