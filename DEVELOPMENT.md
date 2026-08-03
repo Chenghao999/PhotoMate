@@ -9,7 +9,7 @@ PhotoMate is a cross-platform (Windows / macOS) desktop photo management and edi
 - Photo import with smart organization
 - Basic image editing (crop, color, filters)
 - Social sharing and export
-- **Multi-language UI (English by default, Chinese available)** — shipped in the next minor version (v0.2)
+- **Multi-language UI (English by default, Chinese available)** — shipped in v0.2.0 (current release)
 
 ## Tech Stack
 
@@ -111,7 +111,7 @@ gps:chooseOutputDir  Open directory picker
 
 ### 4. Multi-language (i18n)
 
-Shipped in the **next minor version (v0.2)**:
+Shipped in **v0.2.0 (current release)**:
 
 - Framework: `i18next` + `react-i18next`
 - Default language: **English**; Chinese (`zh-CN`) available
@@ -285,8 +285,8 @@ electron-builder auto-discovers the identity and signs; `scripts/sign-mac.sh` de
 | Version | Goal |
 |---------|------|
 | v0.1 | Library scan, thumbnail grid, basic browsing, GPS Fixer |
-| **v0.2 (next minor)** | **Multi-language UI: English default + Chinese** |
-| v0.3 | Image editor (crop, basic color) |
+| v0.2 ✅ | Multi-language UI: English default + Chinese |
+| **v0.3 (next)** | **Image editor (crop, basic color)** |
 | v0.4 | Albums, tags, search |
 | v0.5 | Export & sharing |
 | v1.0 | Filter presets, batch operations, performance |

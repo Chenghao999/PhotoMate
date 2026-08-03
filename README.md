@@ -4,7 +4,7 @@
 
 PhotoMate is a cross-platform (Windows / macOS) desktop photo management and editing app built with **Electron + React + TypeScript**. It helps you import, organize, browse, edit, and export photos from your local disk.
 
-> **Next minor release (v0.2): multi-language UI** — English by default, with Chinese available, powered by i18next. Both this README and the development docs are maintained bilingually.
+> **Current release (v0.2.0): multi-language UI** — English by default, with Chinese available, powered by i18next. Both this README and the development docs are maintained bilingually.
 
 ## ✨ Features
 
@@ -109,8 +109,8 @@ PhotoMate/
 | Version | Goal |
 |---------|------|
 | v0.1 | Library scan, thumbnail grid, basic browsing, GPS Fixer |
-| **v0.2 (next minor)** | **Multi-language UI (English default + Chinese), i18n framework** |
-| v0.3 | Image editor (crop, rotate, basic adjustments) |
+| v0.2 ✅ | Multi-language UI (English default + Chinese), i18n framework |
+| **v0.3 (next)** | **Image editor (crop, rotate, basic adjustments)** |
 | v0.4 | Albums, tags, search, ratings |
 | v0.5 | Export & sharing |
 | v1.0 | Filter presets, batch operations, performance |

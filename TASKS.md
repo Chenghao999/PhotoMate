@@ -2,7 +2,7 @@
 
 > English · [简体中文](TASKS.zh-CN.md)
 
-Each phase ends with a runnable product. The next minor version (v0.2) delivers the multi-language UI (English default + Chinese).
+Each phase ends with a runnable product. The current release (v0.2.0) ships the multi-language UI (English default + Chinese).
 
 ## Phase 0 — Project Setup (done)
 
@@ -25,7 +25,7 @@ Each phase ends with a runnable product. The next minor version (v0.2) delivers 
 
 **Acceptance:** Pick a local folder; the library page shows photo thumbnails grouped by date.
 
-## Phase 1.5 — Multi-language Support (next minor version, in progress)
+## Phase 1.5 — Multi-language Support (done in v0.2.0)
 
 - [x] Integrate i18next + react-i18next
 - [x] English UI by default, Chinese available; switch persisted in localStorage
@@ -104,5 +104,5 @@ Each phase ends with a runnable product. The next minor version (v0.2) delivers 
 ## Current Priority
 
 ```
-Phase 0 (done) → Phase 1 (done) → Phase 1.5 (i18n, next minor v0.2) → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7
+Phase 0 (done) → Phase 1 (done) → Phase 1.5 (done, v0.2.0) → Phase 2 (next) → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7
 ```
