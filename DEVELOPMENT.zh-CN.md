@@ -152,9 +152,22 @@ pnpm dist
 # 打包指定平台
 pnpm dist:mac
 pnpm dist:win
+
+# 检查打包产物（dist / dist:mac 会自动运行）
+pnpm verify:dist
+
+# ad-hoc 签名 macOS 构建（无需开发者账号）
+pnpm sign:mac
 ```
 
 > 说明：`better-sqlite3` 使用 N-API 构建（v12+），无需为 Electron 单独 rebuild；如需重建原生依赖可执行 `pnpm exec electron-builder install-app-deps`。
+>
+> 打包注意事项：
+>
+> - `pnpm` 使用 `hoisted` 扁平布局（`.npmrc`）——electron-builder 无法从 pnpm 默认的隔离布局收集传递依赖。
+> - `verify:dist`（scripts/verify-package.cjs）会检查构建出的 `.app`：渲染包、运行时依赖、解包的原生模块是否齐全。
+> - **本地打 Windows**：`pnpm dist:win` 需要 Wine（`brew install --cask wine-stable`）；推荐用 GitHub Actions 在 Windows runner 上构建 `.exe`。
+> - **macOS 无开发者账号**：`pnpm dist:mac` 会运行 `scripts/sign-mac.sh`，对应用做 ad-hoc 签名并清除隔离属性，本机可直接打开；对外分发仍需 Apple 开发者证书 + 公证（阶段 7）。
 
 ## IPC 通信约定
 
@@ -237,6 +250,7 @@ CREATE TABLE tags (
 说明：
 
 - 使用自动的 `GITHUB_TOKEN`（需要在仓库 Settings → Actions → General 开启 “Read and write” 工作流权限）
+- 推送标签（如 `v0.2.0`）会同时构建 macOS（`.dmg`）与 Windows（`.exe`）并上传到同一个 Release
 - 当前为未签名构建；macOS 会弹出 Gatekeeper 安全提示（与本地开发版二进制相同）。正式发布需配置 Apple Developer 证书（`CSC_LINK` / `CSC_KEY_PASSWORD` secrets）并做公证——见阶段 7
 - 本地打包仍可用 `pnpm dist`（产物在 `release/`）
 

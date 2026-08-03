@@ -152,9 +152,22 @@ pnpm dist
 # Package a specific platform
 pnpm dist:mac
 pnpm dist:win
+
+# Verify the packaged app (runs automatically with dist/dist:mac)
+pnpm verify:dist
+
+# Ad-hoc sign the macOS build (no developer account needed)
+pnpm sign:mac
 ```
 
 > Note: `better-sqlite3` is the N-API build (v12+), so no Electron-specific rebuild is required. Native deps can be rebuilt with `pnpm exec electron-builder install-app-deps` if needed.
+>
+> Packaging tips:
+>
+> - `pnpm` uses the `hoisted` node-linker (`.npmrc`) — electron-builder cannot collect transitive dependencies from pnpm's default isolated layout.
+> - `verify:dist` (scripts/verify-package.cjs) checks the built `.app`: renderer bundles, runtime deps, and unpacked native modules.
+> - **Windows locally**: `pnpm dist:win` needs Wine (`brew install --cask wine-stable`); the recommended path is the GitHub Actions workflow, which builds the `.exe` on a Windows runner.
+> - **macOS without a developer account**: `pnpm dist:mac` runs `scripts/sign-mac.sh`, which ad-hoc signs the app and clears the quarantine attribute so it opens locally. Real distribution still needs an Apple Developer certificate + notarization (Phase 7).
 
 ## IPC Conventions
 
@@ -237,6 +250,7 @@ The repo includes `.github/workflows/release.yml`, which builds and publishes in
 Notes:
 
 - `GITHUB_TOKEN` is used automatically (requires "Read and write" workflow permissions in repo settings → Actions → General)
+- Pushing a tag (e.g. `v0.2.0`) builds both macOS (`.dmg`) and Windows (`.exe`) and uploads both to the Release
 - Builds are unsigned for now; macOS will show a Gatekeeper warning (same as the local dev binary). Real signing requires an Apple Developer certificate (`CSC_LINK` / `CSC_KEY_PASSWORD` secrets) plus notarization — see Phase 7
 - Local packaging is still available with `pnpm dist` (outputs to `release/`)
 

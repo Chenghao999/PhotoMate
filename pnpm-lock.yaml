@@ -81,6 +81,34 @@ importers:
       vite:
         specifier: ^5.3.1
         version: 5.4.21(@types/node@20.19.43)
+    optionalDependencies:
+      '@img/sharp-darwin-arm64':
+        specifier: 0.33.5
+        version: 0.33.5
+      '@img/sharp-darwin-x64':
+        specifier: 0.33.5
+        version: 0.33.5
+      '@img/sharp-libvips-darwin-arm64':
+        specifier: 1.0.4
+        version: 1.0.4
+      '@img/sharp-libvips-darwin-x64':
+        specifier: 1.0.4
+        version: 1.0.4
+      '@img/sharp-libvips-linux-arm64':
+        specifier: 1.0.4
+        version: 1.0.4
+      '@img/sharp-libvips-linux-x64':
+        specifier: 1.0.4
+        version: 1.0.4
+      '@img/sharp-linux-arm64':
+        specifier: 0.33.5
+        version: 0.33.5
+      '@img/sharp-linux-x64':
+        specifier: 0.33.5
+        version: 0.33.5
+      '@img/sharp-win32-x64':
+        specifier: 0.33.5
+        version: 0.33.5
 
 packages:
 

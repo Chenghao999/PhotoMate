@@ -7,9 +7,11 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "dist": "pnpm build && electron-builder",
-    "dist:mac": "pnpm build && electron-builder --mac",
-    "dist:win": "pnpm build && electron-builder --win",
+    "dist": "pnpm build && electron-builder --publish never && pnpm verify:dist",
+    "dist:mac": "pnpm build && electron-builder --mac --publish never && pnpm sign:mac && pnpm verify:dist",
+    "dist:win": "pnpm build && electron-builder --win --publish never",
+    "sign:mac": "bash scripts/sign-mac.sh",
+    "verify:dist": "node scripts/verify-package.cjs",
     "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
@@ -60,6 +62,17 @@
     "directories": {
       "output": "release"
     },
+    "files": [
+      "out/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**",
+      "node_modules/sharp/**",
+      "node_modules/@img/**",
+      "node_modules/exiftool-vendored/**",
+      "node_modules/exiftool-vendored.pl/**"
+    ],
     "mac": {
       "target": [
         "dmg"
@@ -76,5 +89,16 @@
       "owner": "Chenghao999",
       "repo": "PhotoMate"
     }
+  },
+  "optionalDependencies": {
+    "@img/sharp-darwin-arm64": "0.33.5",
+    "@img/sharp-darwin-x64": "0.33.5",
+    "@img/sharp-libvips-darwin-arm64": "1.0.4",
+    "@img/sharp-libvips-darwin-x64": "1.0.4",
+    "@img/sharp-libvips-linux-arm64": "1.0.4",
+    "@img/sharp-libvips-linux-x64": "1.0.4",
+    "@img/sharp-linux-arm64": "0.33.5",
+    "@img/sharp-linux-x64": "0.33.5",
+    "@img/sharp-win32-x64": "0.33.5"
   }
 }

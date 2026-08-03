@@ -48,9 +48,15 @@ pnpm dev
 ```bash
 pnpm build          # 生产构建
 pnpm dist           # 打包当前平台
-pnpm dist:mac       # 打包 macOS（.dmg）
+pnpm dist:mac       # 打包 macOS（.dmg）+ ad-hoc 签名 + 检查
 pnpm dist:win       # 打包 Windows（.exe，NSIS）
 ```
+
+说明：
+
+- `dist` / `dist:mac` 会随后运行 `verify:dist`，检查所有运行时依赖与原生模块（better-sqlite3、sharp/libvips、exiftool）是否完整进包。
+- **Windows**：本机打包 NSIS `.exe` 需要安装 [Wine](https://www.winehq.org/)（`brew install --cask wine-stable`）；最简单的方式是让 CI 构建——推送 `v*` 标签即可（见下）。
+- **没有 Apple 开发者账号？** `dist:mac` 会对应用做 ad-hoc 签名（`sign:mac`）并清除隔离属性，你可以在自己的 Mac 上正常打开。其他用户仍会看到 Gatekeeper 提示，直到配置正式签名与公证（计划 v1.0 完成）。
 
 ### 自动发布
 
