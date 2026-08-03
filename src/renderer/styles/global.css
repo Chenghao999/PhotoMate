@@ -111,3 +111,179 @@ body {
 .placeholder button:hover {
   opacity: 0.85;
 }
+
+/* GPS Fixer */
+.gps-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.gps-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.gps-toolbar h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.gps-toolbar button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.gps-toolbar button:disabled { opacity: 0.5; cursor: default; }
+.gps-toolbar button:hover:not(:disabled) { opacity: 0.85; }
+
+.output-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.output-row .output-path {
+  color: var(--text);
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.output-row button {
+  background: var(--bg-card) !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+}
+
+.gps-status {
+  padding: 8px 20px;
+  font-size: 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.gps-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: 1px;
+  background: var(--border);
+}
+
+.gps-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sidebar);
+}
+
+.photo-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.photo-list li {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.photo-list li:hover { background: var(--bg-card); }
+.photo-list li.active { background: rgba(10,132,255,0.15); border-left: 3px solid var(--accent); }
+.photo-list li.empty { color: var(--text-muted); font-size: 12px; cursor: default; }
+
+.photo-list .fname {
+  display: block;
+  font-size: 13px;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.photo-list .time {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.photo-list.suggestions li {
+  cursor: default;
+}
+
+.sug-info { margin-bottom: 6px; }
+
+.sug-info .diff {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 11px;
+  background: rgba(10,132,255,0.18);
+  color: var(--accent);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.sug-info .coords {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-family: monospace;
+}
+
+.sug-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sug-actions button {
+  border: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.sug-actions button:hover:not(:disabled) { opacity: 0.85; }
+.sug-actions button:disabled { opacity: 0.45; cursor: default; }
+
+.sug-actions button.danger {
+  background: #c0392b;
+}
+
+.empty-hint {
+  padding: 24px 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+

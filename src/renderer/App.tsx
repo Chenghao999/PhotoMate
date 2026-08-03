@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import './styles/global.css'
+import GpsFixer from './pages/GpsFixer'
 
-type Page = 'library' | 'editor' | 'settings'
+type Page = 'library' | 'gps' | 'editor' | 'settings'
 
 function App(): React.JSX.Element {
   const [page, setPage] = useState<Page>('library')
@@ -16,6 +17,12 @@ function App(): React.JSX.Element {
             onClick={() => setPage('library')}
           >
             图库
+          </button>
+          <button
+            className={page === 'gps' ? 'active' : ''}
+            onClick={() => setPage('gps')}
+          >
+            GPS 修复
           </button>
           <button
             className={page === 'editor' ? 'active' : ''}
@@ -41,6 +48,7 @@ function App(): React.JSX.Element {
             </button>
           </div>
         )}
+        {page === 'gps' && <GpsFixer />}
         {page === 'editor' && (
           <div className="placeholder">
             <h2>编辑器</h2>
