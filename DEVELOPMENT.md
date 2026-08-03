@@ -31,23 +31,26 @@ PhotoMate/
 ├── electron/                  # 主进程
 │   ├── main.ts                # 入口，窗口创建
 │   ├── ipc/                   # IPC 通信处理器
-│   │   ├── library.ts         # 图库操作
-│   │   ├── editor.ts          # 图片处理
-│   │   └── export.ts          # 导出分享
-│   └── db/                    # 数据库操作
+│   │   ├── gps.ts             # GPS 修复器
+│   │   ├── library.ts         # 图库操作（待实现）
+│   │   ├── editor.ts          # 图片处理（待实现）
+│   │   └── export.ts          # 导出分享（待实现）
+│   └── db/                    # 数据库操作（待实现）
 │       └── schema.ts
-├── src/                       # 渲染进程（React）
+├── src/renderer/              # 渲染进程（React）
 │   ├── pages/
-│   │   ├── Library/           # 图库主页
-│   │   ├── Editor/            # 编辑器
-│   │   └── Settings/          # 设置
+│   │   ├── GpsFixer/          # GPS 修复器页面
+│   │   ├── Library/           # 图库主页（待实现）
+│   │   ├── Editor/            # 编辑器（待实现）
+│   │   └── Settings/          # 设置（待实现）
 │   ├── components/            # 通用组件
 │   ├── store/                 # Zustand 状态
+│   ├── styles/global.css
+│   ├── env.d.ts               # window.photomate 类型声明
 │   └── main.tsx
-├── public/
 ├── package.json
-├── vite.config.ts
-└── electron-builder.config.ts
+├── electron.vite.config.ts
+└── tsconfig.json
 ```
 
 ---
@@ -69,7 +72,39 @@ PhotoMate/
 - 滤镜预设（黑白、复古、清新等）
 - 编辑操作非破坏性，原文件不覆盖，保存时生成新文件
 
-### 3. 导出与分享
+### 3. GPS 修复器
+
+扫描文件夹，找出缺少 GPS 坐标的照片，并按拍摄时间推荐最近的有 GPS 照片作为坐标来源。
+
+**功能**
+
+- 递归扫描文件夹内所有图片（JPEG、HEIC、PNG、TIFF、WebP）
+- 左侧列出所有无 GPS 照片，显示文件名和拍摄时间
+- 点击某张照片后，右侧按时间差升序推荐最多 5 张有 GPS 的照片
+- 显示候选照片与目标的时间差（秒/分钟/小时/天）及经纬度坐标
+
+**两种写入模式**
+
+| 模式 | 行为 | 原文件 |
+|------|------|--------|
+| 复制后写入 | 将原文件复制到输出目录，再向副本写入 GPS | 不改动 |
+| 直接写入原文件 | 原地修改 EXIF（危险操作，UI 以红色标注） | 会被修改 |
+
+输出目录默认为系统临时目录，可在界面上自定义。
+
+**IPC 通道**
+
+```
+gps:scan            打开文件夹对话框，扫描返回 { noGps, withGps }
+gps:suggest         按时间差排序推荐供体（前5）
+gps:copyInPlace     直接向原文件写入 GPS
+gps:copyToTemp      复制到输出目录后写入 GPS
+gps:chooseOutputDir 打开目录选择对话框
+```
+
+**依赖**：`exiftool-vendored`（内置 ExifTool 二进制，支持读写 HEIC 等格式）
+
+### 4. 导出与分享
 
 - 导出为指定尺寸/质量的 JPEG/PNG/WebP
 - 水印添加（文字/图片）
@@ -117,6 +152,11 @@ editor:process        执行图片处理操作
 editor:save           保存编辑结果
 export:single         导出单张
 export:batch          批量导出
+gps:scan              扫描文件夹，返回 { noGps, withGps }
+gps:suggest           按时间差推荐 GPS 供体
+gps:copyInPlace       直接向原文件写入 GPS
+gps:copyToTemp        复制副本后写入 GPS
+gps:chooseOutputDir   选择输出目录
 ```
 
 渲染进程通过 `contextBridge` 暴露的 `window.photomate.invoke(channel, ...args)` 调用。
