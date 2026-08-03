@@ -116,4 +116,4 @@ PhotoMate/
 
 ## License
 
-MIT
+[MIT](LICENSE)
