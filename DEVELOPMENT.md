@@ -251,8 +251,32 @@ Notes:
 
 - `GITHUB_TOKEN` is used automatically (requires "Read and write" workflow permissions in repo settings → Actions → General)
 - Pushing a tag (e.g. `v0.2.0`) builds both macOS (`.dmg`) and Windows (`.exe`) and uploads both to the Release
-- Builds are unsigned for now; macOS will show a Gatekeeper warning (same as the local dev binary). Real signing requires an Apple Developer certificate (`CSC_LINK` / `CSC_KEY_PASSWORD` secrets) plus notarization — see Phase 7
+- Builds are unsigned by default; macOS shows a Gatekeeper warning. Add signing secrets to enable real signatures — see below
 - Local packaging is still available with `pnpm dist` (outputs to `release/`)
+
+## Code Signing & Notarization (Certificates)
+
+Signing is wired into electron-builder and the CI workflow; nothing to change in code once the secrets exist.
+
+**GitHub Actions secrets** (repo Settings → Secrets and variables → Actions):
+
+| Secret | Purpose |
+|--------|---------|
+| `CSC_LINK` | Base64 of the `.p12` certificate (macOS) |
+| `CSC_KEY_PASSWORD` | Password of that `.p12` |
+| `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` / `APPLE_TEAM_ID` | macOS notarization |
+| `WIN_CSC_LINK` / `WIN_CSC_PASSWORD` | Base64 `.p12` + password (Windows, optional) |
+
+Generate the base64 once: `base64 -i cert.p12 | pbcopy`
+
+**Local macOS signing** (certificate installed in your Keychain):
+
+```bash
+security import cert.p12 -k ~/Library/Keychains/login.keychain-db -P "PASSWORD" -T /usr/bin/codesign
+pnpm dist:mac
+```
+
+electron-builder auto-discovers the identity and signs; `scripts/sign-mac.sh` detects a real signature and won't overwrite it with an ad-hoc one. Without any certificate, `sign:mac` falls back to ad-hoc signing so the app still opens locally.
 
 ## Milestones
 

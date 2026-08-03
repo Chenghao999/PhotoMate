@@ -77,7 +77,8 @@
       "target": [
         "dmg"
       ],
-      "category": "public.app-category.photography"
+      "category": "public.app-category.photography",
+      "notarize": true
     },
     "win": {
       "target": [

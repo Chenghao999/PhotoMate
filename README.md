@@ -56,7 +56,7 @@ Notes:
 
 - `dist` / `dist:mac` run `verify:dist` afterwards, which checks that all runtime dependencies and native modules (better-sqlite3, sharp/libvips, exiftool) made it into the package.
 - **Windows**: building the NSIS `.exe` locally requires [Wine](https://www.winehq.org/) (`brew install --cask wine-stable`). The easiest way is to let CI build it: push a `v*` tag (see below).
-- **No Apple developer account?** `dist:mac` ad-hoc signs the app (`sign:mac`) and clears the quarantine attribute, so you can open the app on your own Mac. Other users will still see a Gatekeeper warning until real signing/notarization is set up (planned for v1.0).
+- **No Apple developer account?** `dist:mac` ad-hoc signs the app (`sign:mac`) and clears the quarantine attribute, so you can open the app on your own Mac. To sign/notarize for everyone, add the certificate secrets (`CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_*`) — see DEVELOPMENT.md → Code Signing.
 
 ### Automatic Releases
 

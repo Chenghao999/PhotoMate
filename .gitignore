@@ -9,3 +9,7 @@ release
 *.local
 *.log
 *.tsbuildinfo
+*.p12
+*.pfx
+*.cer
+*.key

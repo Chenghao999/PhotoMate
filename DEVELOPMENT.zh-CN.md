@@ -251,8 +251,32 @@ CREATE TABLE tags (
 
 - 使用自动的 `GITHUB_TOKEN`（需要在仓库 Settings → Actions → General 开启 “Read and write” 工作流权限）
 - 推送标签（如 `v0.2.0`）会同时构建 macOS（`.dmg`）与 Windows（`.exe`）并上传到同一个 Release
-- 当前为未签名构建；macOS 会弹出 Gatekeeper 安全提示（与本地开发版二进制相同）。正式发布需配置 Apple Developer 证书（`CSC_LINK` / `CSC_KEY_PASSWORD` secrets）并做公证——见阶段 7
+- 默认未签名；macOS 会弹出 Gatekeeper 安全提示。配置签名 secrets 后即可正式签名——见下
 - 本地打包仍可用 `pnpm dist`（产物在 `release/`）
+
+## 代码签名与公证（证书）
+
+签名已接入 electron-builder 与 CI 工作流，配置好 secrets 即可，无需改代码。
+
+**GitHub Actions secrets**（仓库 Settings → Secrets and variables → Actions）：
+
+| Secret | 用途 |
+|--------|------|
+| `CSC_LINK` | macOS 证书 `.p12` 的 Base64 |
+| `CSC_KEY_PASSWORD` | 该 `.p12` 的密码 |
+| `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` / `APPLE_TEAM_ID` | macOS 公证 |
+| `WIN_CSC_LINK` / `WIN_CSC_PASSWORD` | Windows 证书（可选） |
+
+生成 Base64：`base64 -i cert.p12 | pbcopy`
+
+**本机 macOS 签名**（证书已导入钥匙串）：
+
+```bash
+security import cert.p12 -k ~/Library/Keychains/login.keychain-db -P "PASSWORD" -T /usr/bin/codesign
+pnpm dist:mac
+```
+
+electron-builder 会自动发现证书并签名；`scripts/sign-mac.sh` 检测到正式签名后不会用 ad-hoc 覆盖。没有证书时仍回退到 ad-hoc 签名，保证本机可打开。
 
 ## 里程碑
 

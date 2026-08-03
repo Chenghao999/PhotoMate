@@ -15,6 +15,16 @@ if [ ! -d "$APP_SRC" ]; then
   exit 1
 fi
 
+SIG="$(codesign -dv "$APP_SRC" 2>&1 || true)"
+if [ -n "$SIG" ] && ! echo "$SIG" | grep -q 'Signature=adhoc'; then
+  echo "==> App is already signed with a real identity; rebuilding DMG from it"
+  rm -f "$DMG"
+  hdiutil create -volname PhotoMate -srcfolder "$APP_SRC" -ov -format UDZO "$DMG" -quiet
+  xattr -dr com.apple.quarantine "$DMG" 2>/dev/null || true
+  echo "DMG: $DMG"
+  exit 0
+fi
+
 echo "==> Copying app to temp dir (away from synced folders)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
