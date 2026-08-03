@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "library": "Library",
+    "gps": "GPS Fixer",
+    "editor": "Editor",
+    "settings": "Settings"
+  },
+  "editor": {
+    "placeholder": "Select a photo from the library to start editing"
+  },
+  "library": {
+    "title": "Library",
+    "scan": "Choose Folder to Scan",
+    "rescan": "Rescan",
+    "scanning": "Scanning…",
+    "count": "{{count}} photos",
+    "folder": "{{folder}}",
+    "error": "Error: {{message}}",
+    "scanProgress": "{{done}} / {{total}}",
+    "emptyTitle": "No photos yet",
+    "emptyHint": "Pick a local folder to scan photos and generate thumbnails",
+    "today": "Today · ",
+    "yesterday": "Yesterday · ",
+    "countInDay": "{{count}} photos",
+    "close": "Close (Esc)",
+    "prev": "Previous (←)",
+    "next": "Next (→)"
+  },
+  "gps": {
+    "title": "GPS Fixer",
+    "scan": "Choose Folder to Scan",
+    "scanning": "Scanning…",
+    "outputDirLabel": "Output folder (copy mode):",
+    "outputDefault": "Default: system temp",
+    "change": "Change",
+    "noGpsCount": "Missing GPS ({{count}})",
+    "allHaveGps": "All photos already have GPS",
+    "suggestionsFor": "Suggested sources (nearest to {{name}})",
+    "selectHint": "Select a photo on the left to see suggestions",
+    "noSuggestions": "No GPS photos in this folder to borrow from",
+    "diffBy": "~{{diff}} apart",
+    "noTime": "No time info",
+    "noTimeCompare": "No comparable time",
+    "seconds": "{{n}}s",
+    "minutes": "{{n}}m",
+    "hours": "{{n}}h",
+    "days": "{{n}}d",
+    "copyToTemp": "Copy & write",
+    "copyInPlace": "Write in place",
+    "writtenInPlace": "GPS written to original: {{name}}",
+    "savedCopy": "GPS copy saved to: {{path}}",
+    "error": "Error: {{message}}",
+    "scanDone": "Scanned {{total}} photos, {{noGps}} missing GPS"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "description": "Default UI language is English; Chinese is also available. Your choice is remembered.",
+    "english": "English",
+    "chinese": "中文"
+  }
+}

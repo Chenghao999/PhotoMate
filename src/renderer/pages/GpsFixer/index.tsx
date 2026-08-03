@@ -1,4 +1,7 @@
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
+import { localeTag } from '../../i18n'
 
 interface PhotoInfo {
   path: string
@@ -23,24 +26,25 @@ interface ScanResult {
   withGps: PhotoInfo[]
 }
 
-function fmtTime(iso: string | null): string {
-  if (!iso) return '无时间信息'
+function fmtTime(iso: string | null, t: (key: string) => string): string {
+  if (!iso) return t('gps.noTime')
   const d = new Date(iso)
-  return d.toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'medium' })
+  return d.toLocaleString(localeTag(), { dateStyle: 'short', timeStyle: 'medium' })
 }
 
-function fmtDiff(ms: number): string {
-  if (!isFinite(ms)) return '无时间可对比'
+function fmtDiff(ms: number, t: TFunction): string {
+  if (!isFinite(ms)) return t('gps.noTimeCompare')
   const s = Math.floor(ms / 1000)
-  if (s < 60) return `${s}秒`
+  if (s < 60) return t('gps.seconds', { n: s })
   const m = Math.floor(s / 60)
-  if (m < 60) return `${m}分钟`
+  if (m < 60) return t('gps.minutes', { n: m })
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}小时`
-  return `${Math.floor(h / 24)}天`
+  if (h < 24) return t('gps.hours', { n: h })
+  return t('gps.days', { n: Math.floor(h / 24) })
 }
 
 export default function GpsFixer(): React.JSX.Element {
+  const { t } = useTranslation()
   const [scanning, setScanning] = useState(false)
   const [scan, setScan] = useState<ScanResult | null>(null)
   const [selected, setSelected] = useState<PhotoInfo | null>(null)
@@ -58,7 +62,13 @@ export default function GpsFixer(): React.JSX.Element {
     setScanning(false)
     if (!result) return
     setScan(result as ScanResult)
-    setStatus(`扫描完成：共 ${(result as ScanResult).noGps.length + (result as ScanResult).withGps.length} 张，其中 ${(result as ScanResult).noGps.length} 张缺少 GPS`)
+    const r = result as ScanResult
+    setStatus(
+      t('gps.scanDone', {
+        total: r.noGps.length + r.withGps.length,
+        noGps: r.noGps.length
+      })
+    )
   }
 
   async function selectPhoto(photo: PhotoInfo) {
@@ -81,10 +91,10 @@ export default function GpsFixer(): React.JSX.Element {
     try {
       if (mode === 'inPlace') {
         await window.photomate.invoke('gps:copyInPlace', selected.path, donor.lat, donor.lon)
-        setStatus(`已将 GPS 写入原文件：${selected.filename}`)
+        setStatus(t('gps.writtenInPlace', { name: selected.filename }))
       } else {
         const res = await window.photomate.invoke('gps:copyToTemp', selected.path, donor.lat, donor.lon, outputDir || undefined) as { ok: boolean; destPath: string; outDir: string }
-        setStatus(`已将带 GPS 的副本保存至：${res.destPath}`)
+        setStatus(t('gps.savedCopy', { path: res.destPath }))
         if (!outputDir) setOutputDir(res.outDir)
       }
       // Remove from noGps list
@@ -92,7 +102,7 @@ export default function GpsFixer(): React.JSX.Element {
       setSelected(null)
       setSuggestions([])
     } catch (e: unknown) {
-      setStatus(`错误：${e instanceof Error ? e.message : String(e)}`)
+      setStatus(t('gps.error', { message: e instanceof Error ? e.message : String(e) }))
     }
     setProcessing(false)
   }
@@ -100,14 +110,14 @@ export default function GpsFixer(): React.JSX.Element {
   return (
     <div className="gps-page">
       <div className="gps-toolbar">
-        <h2>GPS 修复器</h2>
+        <h2>{t('gps.title')}</h2>
         <button onClick={doScan} disabled={scanning}>
-          {scanning ? '扫描中…' : '选择文件夹扫描'}
+          {scanning ? t('gps.scanning') : t('gps.scan')}
         </button>
         <div className="output-row">
-          <span className="label">输出目录（副本模式）：</span>
-          <span className="output-path">{outputDir || '默认：系统临时目录'}</span>
-          <button onClick={chooseOutputDir}>更改</button>
+          <span className="label">{t('gps.outputDirLabel')}</span>
+          <span className="output-path">{outputDir || t('gps.outputDefault')}</span>
+          <button onClick={chooseOutputDir}>{t('gps.change')}</button>
         </div>
       </div>
 
@@ -117,10 +127,10 @@ export default function GpsFixer(): React.JSX.Element {
         <div className="gps-body">
           <div className="gps-panel">
             <div className="panel-header">
-              缺少 GPS（{scan.noGps.length} 张）
+              {t('gps.noGpsCount', { count: scan.noGps.length })}
             </div>
             <ul className="photo-list">
-              {scan.noGps.length === 0 && <li className="empty">全部照片都有 GPS</li>}
+              {scan.noGps.length === 0 && <li className="empty">{t('gps.allHaveGps')}</li>}
               {scan.noGps.map((p) => (
                 <li
                   key={p.path}
@@ -128,7 +138,7 @@ export default function GpsFixer(): React.JSX.Element {
                   onClick={() => selectPhoto(p)}
                 >
                   <span className="fname">{p.filename}</span>
-                  <span className="time">{fmtTime(p.takenAt)}</span>
+                  <span className="time">{fmtTime(p.takenAt, t)}</span>
                 </li>
               ))}
             </ul>
@@ -136,18 +146,20 @@ export default function GpsFixer(): React.JSX.Element {
 
           <div className="gps-panel">
             <div className="panel-header">
-              {selected ? `推荐来源（距 ${selected.filename} 最近）` : '选择左侧照片查看推荐'}
+              {selected
+                ? t('gps.suggestionsFor', { name: selected.filename })
+                : t('gps.selectHint')}
             </div>
             {selected && suggestions.length === 0 && (
-              <div className="empty-hint">文件夹内没有带 GPS 的照片可借用</div>
+              <div className="empty-hint">{t('gps.noSuggestions')}</div>
             )}
             <ul className="photo-list suggestions">
               {suggestions.map((s) => (
                 <li key={s.path}>
                   <div className="sug-info">
                     <span className="fname">{s.filename}</span>
-                    <span className="time">{fmtTime(s.takenAt)}</span>
-                    <span className="diff">相差 {fmtDiff(s.diff)}</span>
+                    <span className="time">{fmtTime(s.takenAt, t)}</span>
+                    <span className="diff">{t('gps.diffBy', { diff: fmtDiff(s.diff, t) })}</span>
                     <span className="coords">{s.lat.toFixed(5)}, {s.lon.toFixed(5)}</span>
                   </div>
                   <div className="sug-actions">
@@ -156,7 +168,7 @@ export default function GpsFixer(): React.JSX.Element {
                       onClick={() => applyGps(s, 'toTemp')}
                       title="复制到输出目录，原文件不动"
                     >
-                      复制后写入
+                      {t('gps.copyToTemp')}
                     </button>
                     <button
                       className="danger"
@@ -164,7 +176,7 @@ export default function GpsFixer(): React.JSX.Element {
                       onClick={() => applyGps(s, 'inPlace')}
                       title="直接修改原文件"
                     >
-                      直接写入原文件
+                      {t('gps.copyInPlace')}
                     </button>
                   </div>
                 </li>

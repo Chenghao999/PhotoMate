@@ -35,10 +35,9 @@ async function readPhotoInfo(filePath: string): Promise<PhotoInfo> {
     const tags = await exiftool.read(filePath)
     const lat = tags.GPSLatitude ?? null
     const lon = tags.GPSLongitude ?? null
-    const takenAt = tags.DateTimeOriginal
-      ? new Date(tags.DateTimeOriginal.toString())
-      : tags.CreateDate
-        ? new Date(tags.CreateDate.toString())
+    const rawTakenAt = tags.DateTimeOriginal ?? tags.CreateDate
+    const takenAt = rawTakenAt
+      ? new Date(String(rawTakenAt))
         : null
     return {
       path: filePath,

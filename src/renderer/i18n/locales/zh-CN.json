@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "library": "图库",
+    "gps": "GPS 修复",
+    "editor": "编辑",
+    "settings": "设置"
+  },
+  "editor": {
+    "placeholder": "从图库选择照片开始编辑"
+  },
+  "library": {
+    "title": "图库",
+    "scan": "选择文件夹扫描",
+    "rescan": "重新扫描",
+    "scanning": "扫描中…",
+    "count": "共 {{count}} 张",
+    "folder": "{{folder}}",
+    "error": "错误：{{message}}",
+    "scanProgress": "{{done}} / {{total}}",
+    "emptyTitle": "还没有照片",
+    "emptyHint": "选择一个本地文件夹，自动扫描并生成缩略图",
+    "today": "今天 · ",
+    "yesterday": "昨天 · ",
+    "countInDay": "{{count}} 张",
+    "close": "关闭 (Esc)",
+    "prev": "上一张 (←)",
+    "next": "下一张 (→)"
+  },
+  "gps": {
+    "title": "GPS 修复器",
+    "scan": "选择文件夹扫描",
+    "scanning": "扫描中…",
+    "outputDirLabel": "输出目录（副本模式）：",
+    "outputDefault": "默认：系统临时目录",
+    "change": "更改",
+    "noGpsCount": "缺少 GPS（{{count}} 张）",
+    "allHaveGps": "全部照片都有 GPS",
+    "suggestionsFor": "推荐来源（距 {{name}} 最近）",
+    "selectHint": "选择左侧照片查看推荐",
+    "noSuggestions": "文件夹内没有带 GPS 的照片可借用",
+    "diffBy": "相差 {{diff}}",
+    "noTime": "无时间信息",
+    "noTimeCompare": "无时间可对比",
+    "seconds": "{{n}}秒",
+    "minutes": "{{n}}分钟",
+    "hours": "{{n}}小时",
+    "days": "{{n}}天",
+    "copyToTemp": "复制后写入",
+    "copyInPlace": "直接写入原文件",
+    "writtenInPlace": "已将 GPS 写入原文件：{{name}}",
+    "savedCopy": "已将带 GPS 的副本保存至：{{path}}",
+    "error": "错误：{{message}}",
+    "scanDone": "扫描完成：共 {{total}} 张，其中 {{noGps}} 张缺少 GPS"
+  },
+  "settings": {
+    "title": "设置",
+    "language": "界面语言",
+    "description": "默认英文界面，支持中文，语言选择会被记住。",
+    "english": "English",
+    "chinese": "中文"
+  }
+}

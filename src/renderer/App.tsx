@@ -1,11 +1,15 @@
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import './styles/global.css'
 import GpsFixer from './pages/GpsFixer'
+import Library from './pages/Library'
+import Settings from './pages/Settings'
 
 type Page = 'library' | 'gps' | 'editor' | 'settings'
 
 function App(): React.JSX.Element {
   const [page, setPage] = useState<Page>('library')
+  const { t } = useTranslation()
 
   return (
     <div className="app">
@@ -16,50 +20,38 @@ function App(): React.JSX.Element {
             className={page === 'library' ? 'active' : ''}
             onClick={() => setPage('library')}
           >
-            图库
+            {t('nav.library')}
           </button>
           <button
             className={page === 'gps' ? 'active' : ''}
             onClick={() => setPage('gps')}
           >
-            GPS 修复
+            {t('nav.gps')}
           </button>
           <button
             className={page === 'editor' ? 'active' : ''}
             onClick={() => setPage('editor')}
           >
-            编辑
+            {t('nav.editor')}
           </button>
           <button
             className={page === 'settings' ? 'active' : ''}
             onClick={() => setPage('settings')}
           >
-            设置
+            {t('nav.settings')}
           </button>
         </nav>
       </aside>
       <main className="main-content">
-        {page === 'library' && (
-          <div className="placeholder">
-            <h2>图库</h2>
-            <p>选择文件夹开始导入照片</p>
-            <button onClick={() => window.photomate?.invoke('library:openFolder')}>
-              选择文件夹
-            </button>
-          </div>
-        )}
+        {page === 'library' && <Library />}
         {page === 'gps' && <GpsFixer />}
         {page === 'editor' && (
           <div className="placeholder">
-            <h2>编辑器</h2>
-            <p>从图库选择照片开始编辑</p>
+            <h2>{t('nav.editor')}</h2>
+            <p>{t('editor.placeholder')}</p>
           </div>
         )}
-        {page === 'settings' && (
-          <div className="placeholder">
-            <h2>设置</h2>
-          </div>
-        )}
+        {page === 'settings' && <Settings />}
       </main>
     </div>
   )
