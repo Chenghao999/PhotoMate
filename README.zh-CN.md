@@ -52,6 +52,17 @@ pnpm dist:mac       # 打包 macOS（.dmg）
 pnpm dist:win       # 打包 Windows（.exe，NSIS）
 ```
 
+### 自动发布
+
+推送版本标签即可触发 CI 自动构建双平台安装包并生成 GitHub Release：
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+详见 `.github/workflows/release.yml`。当前安装包未签名，签名与公证计划在 v1.0 完成。
+
 ## 项目结构
 
 ```

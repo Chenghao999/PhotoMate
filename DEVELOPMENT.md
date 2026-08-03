@@ -225,6 +225,21 @@ CREATE TABLE tags (
 | macOS | `.dmg` + `.app` | Universal (Apple Silicon & Intel) |
 | Windows | `.exe` (NSIS) | x64 |
 
+## Automatic Release (GitHub Actions)
+
+The repo includes `.github/workflows/release.yml`, which builds and publishes installers automatically:
+
+1. Push a version tag (e.g. `v0.2.0`) — `git tag v0.2.0 && git push origin v0.2.0`
+2. GitHub Actions runs on `macos-latest` (`.dmg`) and `windows-latest` (`.exe`, NSIS)
+3. `electron-builder --publish always` creates/updates a GitHub Release and uploads the artifacts
+4. The workflow can also be triggered manually from the Actions tab (`workflow_dispatch`)
+
+Notes:
+
+- `GITHUB_TOKEN` is used automatically (requires "Read and write" workflow permissions in repo settings → Actions → General)
+- Builds are unsigned for now; macOS will show a Gatekeeper warning (same as the local dev binary). Real signing requires an Apple Developer certificate (`CSC_LINK` / `CSC_KEY_PASSWORD` secrets) plus notarization — see Phase 7
+- Local packaging is still available with `pnpm dist` (outputs to `release/`)
+
 ## Milestones
 
 | Version | Goal |

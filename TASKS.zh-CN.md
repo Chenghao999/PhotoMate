@@ -91,11 +91,11 @@
 
 ## 阶段 7 — 打包发布
 
+- [x] GitHub Actions 自动发布：推送 `v*` 标签自动构建 `.dmg` / `.exe` 并生成 GitHub Release
 - [ ] 配置 macOS 签名（Apple Developer 证书）
 - [ ] 配置 Windows 签名（可选）
 - [ ] 自动更新（electron-updater）
-- [ ] 生成 .dmg（macOS）和 .exe 安装包（Windows）
-- [ ] 写用户说明文档 README
+- [ ] macOS 公证（干净安装不弹安全提示）
 
 **验收：** 可安装的正式安装包，能在干净机器上运行。
 

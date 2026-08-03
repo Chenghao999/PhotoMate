@@ -52,6 +52,17 @@ pnpm dist:mac       # package macOS (.dmg)
 pnpm dist:win       # package Windows (.exe, NSIS)
 ```
 
+### Automatic Releases
+
+Pushing a version tag triggers CI to build installers for both platforms and create a GitHub Release:
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+See `.github/workflows/release.yml` for details. Releases are unsigned for now; signing/notarization is planned for v1.0.
+
 ## Project Structure
 
 ```

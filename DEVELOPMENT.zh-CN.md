@@ -225,6 +225,21 @@ CREATE TABLE tags (
 | macOS | `.dmg` + `.app` | 支持 Apple Silicon & Intel 通用包 |
 | Windows | `.exe` (NSIS 安装包) | 支持 x64 |
 
+## 自动发布（GitHub Actions）
+
+仓库内置 `.github/workflows/release.yml`，可自动构建并发布安装包：
+
+1. 推送版本标签（如 `v0.2.0`）：`git tag v0.2.0 && git push origin v0.2.0`
+2. GitHub Actions 分别在 `macos-latest`（`.dmg`）和 `windows-latest`（`.exe`，NSIS）上构建
+3. `electron-builder --publish always` 创建/更新 GitHub Release 并上传安装包
+4. 也可以在 Actions 页面手动触发（`workflow_dispatch`）
+
+说明：
+
+- 使用自动的 `GITHUB_TOKEN`（需要在仓库 Settings → Actions → General 开启 “Read and write” 工作流权限）
+- 当前为未签名构建；macOS 会弹出 Gatekeeper 安全提示（与本地开发版二进制相同）。正式发布需配置 Apple Developer 证书（`CSC_LINK` / `CSC_KEY_PASSWORD` secrets）并做公证——见阶段 7
+- 本地打包仍可用 `pnpm dist`（产物在 `release/`）
+
 ## 里程碑
 
 | 版本 | 目标 |

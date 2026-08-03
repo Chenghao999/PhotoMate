@@ -91,11 +91,11 @@ Each phase ends with a runnable product. The next minor version (v0.2) delivers 
 
 ## Phase 7 — Packaging & Release
 
+- [x] GitHub Actions auto-release: pushing a `v*` tag builds `.dmg` / `.exe` and creates a GitHub Release
 - [ ] macOS signing (Apple Developer certificate)
 - [ ] Windows signing (optional)
 - [ ] Auto-update (electron-updater)
-- [ ] Produce .dmg (macOS) and .exe (Windows)
-- [ ] Write user-facing README
+- [ ] Notarization for macOS (Gatekeeper clean installs)
 
 **Acceptance:** Installable release packages run on clean machines.
 
