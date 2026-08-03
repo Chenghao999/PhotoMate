@@ -1,0 +1,102 @@
+# PhotoMate
+
+> [English](README.md) · 简体中文
+
+PhotoMate 是一款基于 **Electron + React + TypeScript** 的跨平台（Windows / macOS）桌面照片管理与编辑应用，帮助你从本地磁盘导入、整理、浏览、编辑和导出照片。
+
+> **下一个小版本（v0.2）：多语言界面** —— 默认英文，支持中文，基于 i18next 实现。README 与开发文档均提供中英双语。
+
+## 功能特性
+
+- **图库管理** — 递归扫描本地文件夹，导入 `.jpg` / `.png` / `.heic` / `.webp` / `.tiff` / `.avif`，读取 EXIF（拍摄时间、尺寸），用 sharp 生成 200px 缩略图缓存，SQLite 记录元数据。
+- **图库浏览** — 按日期分组的网格展示，全屏 Lightbox 预览并支持键盘翻页。
+- **GPS 修复器** — 找出缺少 GPS 坐标的照片，按拍摄时间推荐最近的有 GPS 照片作为坐标来源，支持复制后写入或直接写入原文件。
+- **图片编辑** *(开发中)* — 裁剪、旋转、亮度/对比度/饱和度调整、滤镜，非破坏性编辑。
+- **导出与分享** *(规划中)* — 导出为 JPEG/PNG/WebP、水印、批量导出、一键复制到剪贴板。
+
+## 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| 桌面框架 | Electron 31+ |
+| 前端 | React 18 + TypeScript |
+| 构建 | Vite（electron-vite） |
+| 状态管理 | Zustand |
+| 国际化 | i18next + react-i18next |
+| 图片处理 | sharp（主进程）+ fabric.js（渲染层，规划中） |
+| 数据库 | better-sqlite3（本地 SQLite） |
+| 打包 | electron-builder（.dmg / .exe） |
+
+## 快速开始
+
+### 环境要求
+
+- Node.js >= 20
+- pnpm >= 9（或 npm >= 10）
+
+### 安装与运行
+
+```bash
+git clone https://github.com/Chenghao999/PhotoMate.git
+cd PhotoMate
+pnpm install
+pnpm dev
+```
+
+### 构建与打包
+
+```bash
+pnpm build          # 生产构建
+pnpm dist           # 打包当前平台
+pnpm dist:mac       # 打包 macOS（.dmg）
+pnpm dist:win       # 打包 Windows（.exe，NSIS）
+```
+
+## 项目结构
+
+```
+PhotoMate/
+├── electron/                  # 主进程
+│   ├── main.ts                # 入口，窗口创建
+│   ├── preload.ts             # contextBridge API（window.photomate）
+│   ├── protocol.ts            # photomate:// 自定义协议，提供本地图片
+│   ├── ipc/                   # IPC 处理器
+│   │   ├── gps.ts             # GPS 修复器
+│   │   ├── library.ts         # 图库 IPC 处理器
+│   │   └── editor.ts / export.ts   # （规划中）
+│   ├── library/
+│   │   └── scan.ts            # 扫描 / EXIF / 缩略图（纯逻辑）
+│   └── db/                    # SQLite
+│       ├── db.ts              # 连接（~/.photomate/photomate.db）
+│       └── schema.ts          # photos / albums / tags
+├── src/renderer/              # React 渲染进程
+│   ├── pages/
+│   │   ├── Library/           # 网格 + 日期分组 + Lightbox
+│   │   ├── GpsFixer/          # GPS 修复流程
+│   │   ├── Settings/          # 语言切换
+│   │   └── Editor/            # （规划中）
+│   ├── i18n/                  # en-US / zh-CN 语言资源
+│   ├── store/                 # Zustand 状态
+│   └── styles/global.css
+└── ...
+```
+
+## 文档
+
+- [Development Guide（English）](DEVELOPMENT.md) · [开发文档](DEVELOPMENT.zh-CN.md)
+- [Task Plan（English）](TASKS.md) · [任务计划](TASKS.zh-CN.md)
+
+## 里程碑
+
+| 版本 | 目标 |
+|------|------|
+| v0.1 | 图库扫描、缩略图网格、基础浏览、GPS 修复器 |
+| **v0.2（下一个小版本）** | **多语言界面（默认英文 + 中文）、i18n 框架** |
+| v0.3 | 图片编辑器（裁剪、旋转、基础调整） |
+| v0.4 | 相册、标签、搜索、评分 |
+| v0.5 | 导出与分享 |
+| v1.0 | 滤镜预设、批量操作、性能优化 |
+
+## 许可证
+
+MIT

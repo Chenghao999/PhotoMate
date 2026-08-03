@@ -1,200 +1,216 @@
-# PhotoMate 开发文档
+# PhotoMate Development Guide
 
-## 项目概述
+> English · [简体中文](DEVELOPMENT.zh-CN.md)
 
-PhotoMate 是一款跨平台（Windows / macOS）桌面照片管理与编辑应用，核心功能包括：
+## Overview
 
-- 照片导入与智能分类管理
-- 基础图片编辑（裁剪、调色、滤镜）
-- 社交分享导出
+PhotoMate is a cross-platform (Windows / macOS) desktop photo management and editing app. Core capabilities:
 
----
+- Photo import with smart organization
+- Basic image editing (crop, color, filters)
+- Social sharing and export
+- **Multi-language UI (English by default, Chinese available)** — shipped in the next minor version (v0.2)
 
-## 技术栈
+## Tech Stack
 
-| 层级 | 技术 | 说明 |
-|------|------|------|
-| 桌面框架 | [Electron](https://www.electronjs.org/) v30+ | 跨平台容器，Win/Mac 统一打包 |
-| 前端框架 | [React](https://react.dev/) 18 + TypeScript | 组件化 UI |
-| 构建工具 | [Vite](https://vitejs.dev/) | 开发热更新，构建速度快 |
-| 状态管理 | [Zustand](https://zustand-demo.pmnd.rs/) | 轻量，适合桌面应用 |
-| 图片处理 | [sharp](https://sharp.pixelplumbing.com/)（主进程）+ [fabric.js](http://fabricjs.com/)（渲染层） | sharp 处理文件读写，fabric.js 做画布编辑 |
-| 数据库 | [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) | 本地 SQLite，存储图库元数据 |
-| 打包发布 | [electron-builder](https://www.electron.build/) | 生成 .exe / .dmg 安装包 |
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| Desktop shell | Electron 31+ | Cross-platform container for Win/Mac |
+| Frontend | React 18 + TypeScript | Component-based UI |
+| Build | Vite (electron-vite) | HMR in dev, fast builds |
+| State | Zustand | Lightweight, fits desktop apps |
+| i18n | i18next + react-i18next | en-US default, zh-CN secondary |
+| Image processing | sharp (main) + fabric.js (renderer, planned) | sharp for file I/O, fabric.js for canvas editing |
+| Database | better-sqlite3 | Local SQLite for library metadata |
+| Packaging | electron-builder | .exe / .dmg installers |
 
----
-
-## 项目结构
+## Project Structure
 
 ```
 PhotoMate/
-├── electron/                  # 主进程
-│   ├── main.ts                # 入口，窗口创建
-│   ├── ipc/                   # IPC 通信处理器
-│   │   ├── gps.ts             # GPS 修复器
-│   │   ├── library.ts         # 图库操作（待实现）
-│   │   ├── editor.ts          # 图片处理（待实现）
-│   │   └── export.ts          # 导出分享（待实现）
-│   └── db/                    # 数据库操作（待实现）
-│       └── schema.ts
-├── src/renderer/              # 渲染进程（React）
+├── electron/                  # Main process
+│   ├── main.ts                # Entry, window creation
+│   ├── preload.ts             # contextBridge API (window.photomate)
+│   ├── protocol.ts            # photomate:// custom scheme for local images
+│   ├── ipc/
+│   │   ├── gps.ts             # GPS Fixer
+│   │   ├── library.ts         # Library IPC handlers
+│   │   ├── editor.ts          # Image processing (planned)
+│   │   └── export.ts          # Export & share (planned)
+│   ├── library/
+│   │   └── scan.ts            # Scan / EXIF / thumbnails (pure logic)
+│   └── db/
+│       ├── db.ts              # SQLite connection (~/.photomate/photomate.db)
+│       └── schema.ts          # photos / albums / tags schema
+├── src/renderer/              # Renderer (React)
 │   ├── pages/
-│   │   ├── GpsFixer/          # GPS 修复器页面
-│   │   ├── Library/           # 图库主页（待实现）
-│   │   ├── Editor/            # 编辑器（待实现）
-│   │   └── Settings/          # 设置（待实现）
-│   ├── components/            # 通用组件
-│   ├── store/                 # Zustand 状态
+│   │   ├── Library/           # Library home (grid, date groups, Lightbox)
+│   │   ├── GpsFixer/          # GPS Fixer page
+│   │   ├── Settings/          # Settings (language switcher)
+│   │   └── Editor/            # Editor (planned)
+│   ├── components/            # Shared components
+│   ├── store/                 # Zustand stores
+│   ├── i18n/                  # i18n resources (en / zh-CN)
 │   ├── styles/global.css
-│   ├── env.d.ts               # window.photomate 类型声明
+│   ├── env.d.ts               # window.photomate typings
 │   └── main.tsx
 ├── package.json
 ├── electron.vite.config.ts
 └── tsconfig.json
 ```
 
----
+## Core Modules
 
-## 核心功能模块
+### 1. Library Management
 
-### 1. 图库管理
+- Recursively scan a local folder for `.jpg` / `.png` / `.heic` / `.webp` / `.tiff` / `.avif`
+- Read EXIF capture time and image dimensions, store them in SQLite (`~/.photomate/photomate.db`)
+- Generate 200px thumbnails with sharp, cached in `~/.photomate/cache/` (keyed by path + mtime + size, unchanged files are skipped)
+- Grid UI grouped by date, full-screen Lightbox with keyboard navigation
+- Albums, tags, ratings, and search are planned (phase 4)
 
-- 扫描本地文件夹，递归读取 `.jpg` / `.png` / `.heic` / `.webp` 等格式
-- 按日期、地点（EXIF）、相册自动分类
-- 缩略图缓存（sharp 生成 200px 预览图，存入 `~/.photomate/cache/`）
-- SQLite 记录路径、元数据、标签、评分
+### 2. Image Editing (planned)
 
-### 2. 图片编辑
+- Canvas editor based on fabric.js
+- Brightness / contrast / saturation / temperature adjustments
+- Crop and rotate
+- Filter presets (B&W, vintage, fresh, etc.)
+- Non-destructive editing; saving writes a new file, never overwrites the original
 
-- 画布编辑器基于 fabric.js
-- 基础调整：亮度、对比度、饱和度、色温
-- 裁剪与旋转
-- 滤镜预设（黑白、复古、清新等）
-- 编辑操作非破坏性，原文件不覆盖，保存时生成新文件
+### 3. GPS Fixer
 
-### 3. GPS 修复器
+Scans a folder, finds photos missing GPS coordinates, and recommends the nearest photo (by capture time) that has GPS as the coordinate source.
 
-扫描文件夹，找出缺少 GPS 坐标的照片，并按拍摄时间推荐最近的有 GPS 照片作为坐标来源。
+**Features**
 
-**功能**
+- Recursively scans all images in a folder (JPEG, HEIC, PNG, TIFF, WebP)
+- Left panel lists all photos without GPS (filename + capture time)
+- Selecting a photo shows up to 5 GPS donor candidates sorted by time difference
+- Shows time difference (seconds/minutes/hours/days) and lat/lon for each candidate
 
-- 递归扫描文件夹内所有图片（JPEG、HEIC、PNG、TIFF、WebP）
-- 左侧列出所有无 GPS 照片，显示文件名和拍摄时间
-- 点击某张照片后，右侧按时间差升序推荐最多 5 张有 GPS 的照片
-- 显示候选照片与目标的时间差（秒/分钟/小时/天）及经纬度坐标
+**Two write modes**
 
-**两种写入模式**
+| Mode | Behavior | Original file |
+|------|----------|---------------|
+| Copy then write | Copies the original to the output folder, writes GPS to the copy | Untouched |
+| Write in place | Modifies EXIF in place (dangerous; shown in red in the UI) | Modified |
 
-| 模式 | 行为 | 原文件 |
-|------|------|--------|
-| 复制后写入 | 将原文件复制到输出目录，再向副本写入 GPS | 不改动 |
-| 直接写入原文件 | 原地修改 EXIF（危险操作，UI 以红色标注） | 会被修改 |
+The output folder defaults to the system temp directory and can be customized in the UI.
 
-输出目录默认为系统临时目录，可在界面上自定义。
-
-**IPC 通道**
+**IPC channels**
 
 ```
-gps:scan            打开文件夹对话框，扫描返回 { noGps, withGps }
-gps:suggest         按时间差排序推荐供体（前5）
-gps:copyInPlace     直接向原文件写入 GPS
-gps:copyToTemp      复制到输出目录后写入 GPS
-gps:chooseOutputDir 打开目录选择对话框
+gps:scan             Open folder dialog, scan → { noGps, withGps }
+gps:suggest          Rank donor photos by time difference (top 5)
+gps:copyInPlace      Write GPS directly to the original file
+gps:copyToTemp       Copy to output folder, then write GPS
+gps:chooseOutputDir  Open directory picker
 ```
 
-**依赖**：`exiftool-vendored`（内置 ExifTool 二进制，支持读写 HEIC 等格式）
+**Dependency**: `exiftool-vendored` (bundled ExifTool binary, reads/writes HEIC and other formats)
 
-### 4. 导出与分享
+### 4. Multi-language (i18n)
 
-- 导出为指定尺寸/质量的 JPEG/PNG/WebP
-- 水印添加（文字/图片）
-- 批量导出
-- 一键复制到剪贴板（用于直接粘贴到社交媒体）
+Shipped in the **next minor version (v0.2)**:
 
----
+- Framework: `i18next` + `react-i18next`
+- Default language: **English**; Chinese (`zh-CN`) available
+- Language is persisted in `localStorage` (`photomate.lang`) and switchable in Settings
+- Resources live in `src/renderer/i18n/locales/{en,zh-CN}.json`
+- To add a language: add a new JSON resource, register it in `src/renderer/i18n/index.ts`, and add an option in the Settings page
+- All UI pages (nav, Library, GPS Fixer, Settings) are translated; the editor will be translated when implemented
+- Documentation (README / dev docs) is maintained bilingually (English primary + Chinese)
 
-## 开发环境搭建
+### 5. Export & Sharing (planned)
+
+- Export to JPEG/PNG/WebP at custom size/quality
+- Text/image watermark
+- Batch export
+- Copy to clipboard for instant sharing
+
+## Development Setup
 
 ```bash
-# 依赖
+# Prerequisites
 node >= 20
-npm >= 10
+pnpm >= 9 (or npm >= 10)
 
-# 安装
-git clone https://github.com/your-org/PhotoMate.git
+# Install
+git clone https://github.com/Chenghao999/PhotoMate.git
 cd PhotoMate
-npm install
+pnpm install
 
-# 开发模式（Electron + Vite 同时启动）
-npm run dev
+# Dev mode (Electron + Vite together)
+pnpm dev
 
-# 构建
-npm run build
+# Build
+pnpm build
 
-# 打包（当前平台）
-npm run dist
+# Package (current platform)
+pnpm dist
 
-# 打包指定平台
-npm run dist:mac
-npm run dist:win
+# Package a specific platform
+pnpm dist:mac
+pnpm dist:win
 ```
 
----
+> Note: `better-sqlite3` is the N-API build (v12+), so no Electron-specific rebuild is required. Native deps can be rebuilt with `pnpm exec electron-builder install-app-deps` if needed.
 
-## IPC 通信约定
+## IPC Conventions
 
-主进程与渲染进程通过 `ipcMain` / `ipcRenderer` 通信，命名规则：`模块:动作`
+The main and renderer processes communicate via `ipcMain` / `ipcRenderer`, named `module:action`:
 
 ```
-library:scan          扫描文件夹
-library:getThumbnail  获取缩略图
-editor:process        执行图片处理操作
-editor:save           保存编辑结果
-export:single         导出单张
-export:batch          批量导出
-gps:scan              扫描文件夹，返回 { noGps, withGps }
-gps:suggest           按时间差推荐 GPS 供体
-gps:copyInPlace       直接向原文件写入 GPS
-gps:copyToTemp        复制副本后写入 GPS
-gps:chooseOutputDir   选择输出目录
+library:scan           Scan a folder → { folder, total, added, updated }
+library:getPhotos      List all photos (newest first)
+library:progress       Event pushed while scanning ({ done, total })
+gps:scan               Scan folder → { noGps, withGps }
+gps:suggest            Recommend GPS donor photos
+gps:copyInPlace        Write GPS in place
+gps:copyToTemp         Copy then write GPS
+gps:chooseOutputDir    Choose output directory
+editor:process         (planned) Run an image-processing operation
+editor:save            (planned) Save edit result
+export:single          (planned) Export single photo
+export:batch           (planned) Batch export
 ```
 
-渲染进程通过 `contextBridge` 暴露的 `window.photomate.invoke(channel, ...args)` 调用。
+The renderer calls `window.photomate.invoke(channel, ...args)`. Local images and thumbnails are served through the custom `photomate://image/?p=<path>` scheme (see `electron/protocol.ts`); use `window.photomate.fileUrl(path)` to build a URL.
 
----
-
-## 数据库 Schema
+## Database Schema
 
 ```sql
--- 图片记录
+-- Photos
 CREATE TABLE photos (
-  id          TEXT PRIMARY KEY,
-  path        TEXT NOT NULL UNIQUE,
-  filename    TEXT NOT NULL,
-  width       INTEGER,
-  height      INTEGER,
-  size        INTEGER,        -- bytes
-  taken_at    TEXT,           -- EXIF 拍摄时间
-  imported_at TEXT NOT NULL,
-  rating      INTEGER DEFAULT 0,
-  is_deleted  INTEGER DEFAULT 0
+  id             TEXT PRIMARY KEY,
+  path           TEXT NOT NULL UNIQUE,
+  filename       TEXT NOT NULL,
+  width          INTEGER,
+  height         INTEGER,
+  size           INTEGER,        -- bytes
+  taken_at       TEXT,           -- EXIF capture time
+  imported_at    TEXT NOT NULL,
+  rating         INTEGER DEFAULT 0,
+  is_deleted     INTEGER DEFAULT 0,
+  thumbnail_path TEXT,           -- cached 200px thumbnail
+  file_mtime     INTEGER         -- file mtime (ms), used to skip unchanged files
 );
 
--- 相册
+-- Albums
 CREATE TABLE albums (
   id         TEXT PRIMARY KEY,
   name       TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
 
--- 相册-照片关联
+-- Album-photo relation
 CREATE TABLE album_photos (
   album_id TEXT,
   photo_id TEXT,
   PRIMARY KEY (album_id, photo_id)
 );
 
--- 标签
+-- Tags
 CREATE TABLE tags (
   photo_id TEXT,
   tag      TEXT,
@@ -202,23 +218,20 @@ CREATE TABLE tags (
 );
 ```
 
----
+## Build Artifacts
 
-## 构建产物
+| Platform | Format | Notes |
+|----------|--------|-------|
+| macOS | `.dmg` + `.app` | Universal (Apple Silicon & Intel) |
+| Windows | `.exe` (NSIS) | x64 |
 
-| 平台 | 格式 | 说明 |
-|------|------|------|
-| macOS | `.dmg` + `.app` | 支持 Apple Silicon & Intel 通用包 |
-| Windows | `.exe` (NSIS 安装包) | 支持 x64 |
+## Milestones
 
----
-
-## 里程碑
-
-| 阶段 | 目标 |
-|------|------|
-| v0.1 | 图库扫描、缩略图展示、基础浏览 |
-| v0.2 | 图片编辑器（裁剪、基础调色） |
-| v0.3 | 相册管理、标签、搜索 |
-| v0.4 | 导出与分享功能 |
-| v1.0 | 滤镜预设、批量操作、性能优化 |
+| Version | Goal |
+|---------|------|
+| v0.1 | Library scan, thumbnail grid, basic browsing, GPS Fixer |
+| **v0.2 (next minor)** | **Multi-language UI: English default + Chinese** |
+| v0.3 | Image editor (crop, basic color) |
+| v0.4 | Albums, tags, search |
+| v0.5 | Export & sharing |
+| v1.0 | Filter presets, batch operations, performance |

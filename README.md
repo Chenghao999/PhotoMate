@@ -1,0 +1,102 @@
+# PhotoMate
+
+> English · [简体中文](README.zh-CN.md)
+
+PhotoMate is a cross-platform (Windows / macOS) desktop photo management and editing app built with **Electron + React + TypeScript**. It helps you import, organize, browse, edit, and export photos from your local disk.
+
+> **Next minor release (v0.2): multi-language UI** — English by default, with Chinese available, powered by i18next. Both this README and the development docs are maintained bilingually.
+
+## Features
+
+- **Photo library** — scan local folders recursively, import `.jpg` / `.png` / `.heic` / `.webp` / `.tiff` / `.avif`, read EXIF metadata (capture time, dimensions), and cache 200px thumbnails locally with SQLite.
+- **Library browsing** — grid view grouped by date, full-screen Lightbox with keyboard navigation.
+- **GPS Fixer** — find photos missing GPS coordinates and borrow coordinates from the nearest (by capture time) photo that has GPS, writing to a copy or in place.
+- **Image editor** *(in progress)* — crop, rotate, adjust brightness/contrast/saturation, and filters, non-destructive editing.
+- **Export & share** *(planned)* — export as JPEG/PNG/WebP, watermark, batch export, copy to clipboard.
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Desktop shell | Electron 31+ |
+| Frontend | React 18 + TypeScript |
+| Build | Vite (electron-vite) |
+| State | Zustand |
+| i18n | i18next + react-i18next |
+| Image processing | sharp (main process) + fabric.js (renderer, planned) |
+| Database | better-sqlite3 (SQLite, local) |
+| Packaging | electron-builder (.dmg / .exe) |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js >= 20
+- pnpm >= 9 (or npm >= 10)
+
+### Install & Run
+
+```bash
+git clone https://github.com/Chenghao999/PhotoMate.git
+cd PhotoMate
+pnpm install
+pnpm dev
+```
+
+### Build & Package
+
+```bash
+pnpm build          # type-safe production build
+pnpm dist           # package for the current platform
+pnpm dist:mac       # package macOS (.dmg)
+pnpm dist:win       # package Windows (.exe, NSIS)
+```
+
+## Project Structure
+
+```
+PhotoMate/
+├── electron/                  # Main process
+│   ├── main.ts                # Entry, window creation
+│   ├── preload.ts             # contextBridge API (window.photomate)
+│   ├── protocol.ts            # photomate:// custom scheme for local images
+│   ├── ipc/                   # IPC handlers
+│   │   ├── gps.ts             # GPS Fixer
+│   │   ├── library.ts         # Library IPC handlers
+│   │   └── editor.ts / export.ts   # (planned)
+│   ├── library/
+│   │   └── scan.ts            # Scan / EXIF / thumbnails (pure logic)
+│   └── db/                    # SQLite
+│       ├── db.ts              # Connection (~/.photomate/photomate.db)
+│       └── schema.ts          # photos / albums / tags
+├── src/renderer/              # React renderer
+│   ├── pages/
+│   │   ├── Library/           # Grid + date groups + Lightbox
+│   │   ├── GpsFixer/          # GPS repair workflow
+│   │   ├── Settings/          # Language switcher
+│   │   └── Editor/            # (planned)
+│   ├── i18n/                  # en-US / zh-CN resources
+│   ├── store/                 # Zustand stores
+│   └── styles/global.css
+└── ...
+```
+
+## Documentation
+
+- [Development Guide (English)](DEVELOPMENT.md) · [开发文档（中文）](DEVELOPMENT.zh-CN.md)
+- [Task Plan (English)](TASKS.md) · [任务计划（中文）](TASKS.zh-CN.md)
+
+## Roadmap
+
+| Version | Goal |
+|---------|------|
+| v0.1 | Library scan, thumbnail grid, basic browsing, GPS Fixer |
+| **v0.2 (next minor)** | **Multi-language UI (English default + Chinese), i18n framework** |
+| v0.3 | Image editor (crop, rotate, basic adjustments) |
+| v0.4 | Albums, tags, search, ratings |
+| v0.5 | Export & sharing |
+| v1.0 | Filter presets, batch operations, performance |
+
+## License
+
+MIT

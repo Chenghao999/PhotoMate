@@ -1,115 +1,106 @@
-# PhotoMate 开发任务计划
+# PhotoMate Task Plan
 
-按阶段推进，每个阶段结束后有可运行的产物。
+> English · [简体中文](TASKS.zh-CN.md)
 
----
+Each phase ends with a runnable product. The next minor version (v0.2) delivers the multi-language UI (English default + Chinese).
 
-## 阶段 0 — 项目初始化
+## Phase 0 — Project Setup (done)
 
-- [ ] 初始化 npm 项目，安装 Electron + Vite + React + TypeScript
-- [ ] 配置 Vite + electron-vite（主进程/渲染进程同时热更新）
-- [ ] 配置 electron-builder（打包 .dmg / .exe）
-- [ ] 配置 ESLint + Prettier
-- [ ] 搭建主窗口，渲染进程显示 "Hello PhotoMate"
-- [ ] 确认 `npm run dev` 可正常启动
+- [x] Initialize the project, install Electron + Vite + React + TypeScript
+- [x] Configure electron-vite (main / renderer hot reload)
+- [x] Configure electron-builder (.dmg / .exe)
+- [x] Main window shows the React page; `pnpm dev` works
 
-**验收：** Electron 窗口正常打开，显示 React 页面。
+**Acceptance:** Electron window opens with the React page rendered.
 
----
+## Phase 1 — Library Core (done)
 
-## 阶段 1 — 图库核心
+- [x] Integrate better-sqlite3 (N-API v12) and create the schema (photos / albums / tags)
+- [x] Main process: `library:scan` — pick a folder, recursively read image files
+- [x] Read EXIF (capture time, dimensions) and write to the database
+- [x] Generate 200px thumbnails with sharp, cached in `~/.photomate/cache/`
+- [x] Renderer: library page with thumbnail grid
+- [x] Group by date
+- [x] Full-screen Lightbox preview on click
 
-- [ ] 集成 better-sqlite3，创建数据库 schema（photos / albums / tags 表）
-- [ ] 主进程：实现 `library:scan` —— 选择文件夹，递归读取图片文件
-- [ ] 主进程：读取 EXIF 数据（拍摄时间、尺寸）并写入数据库
-- [ ] 主进程：用 sharp 生成缩略图（200px），缓存到 `~/.photomate/cache/`
-- [ ] 渲染进程：图库页面，网格展示缩略图
-- [ ] 渲染进程：按日期分组排列
-- [ ] 渲染进程：点击图片预览大图（全屏 Lightbox）
+**Acceptance:** Pick a local folder; the library page shows photo thumbnails grouped by date.
 
-**验收：** 可以选择本地文件夹，图库页面正常展示照片缩略图。
+## Phase 1.5 — Multi-language Support (next minor version, in progress)
 
----
+- [x] Integrate i18next + react-i18next
+- [x] English UI by default, Chinese available; switch persisted in localStorage
+- [x] Language switcher in Settings
+- [x] Translate all current pages (nav / Library / GPS Fixer / Settings)
+- [x] Bilingual documentation (README / dev docs: English primary + Chinese)
+- [ ] Translate the editor page when it is implemented
 
-## 阶段 2 — 图片编辑器
+**Acceptance:** The app opens in English by default; switching to Chinese updates the whole UI.
 
-- [ ] 集成 fabric.js，搭建编辑器画布
-- [ ] 实现裁剪功能
-- [ ] 实现旋转/翻转
-- [ ] 实现基础调整（亮度、对比度、饱和度）—— 主进程用 sharp 处理
-- [ ] 实现色温/曝光调整
-- [ ] 实现撤销/重做（操作历史栈）
-- [ ] 编辑完成后保存为新文件（不覆盖原图）
+## Phase 2 — Image Editor
 
-**验收：** 可以对照片进行裁剪、调色，另存为新文件。
+- [ ] Integrate fabric.js and build the editor canvas
+- [ ] Crop
+- [ ] Rotate / flip
+- [ ] Basic adjustments (brightness, contrast, saturation) via sharp in the main process
+- [ ] Temperature / exposure
+- [ ] Undo / redo (operation history stack)
+- [ ] Save as a new file (never overwrite the original)
 
----
+**Acceptance:** Crop, adjust color, and save as a new file.
 
-## 阶段 3 — 相册与整理
+## Phase 3 — Albums & Organization
 
-- [ ] 创建/删除相册
-- [ ] 拖拽照片到相册
-- [ ] 照片评分（1–5星）
-- [ ] 标签管理（添加/删除标签）
-- [ ] 搜索：按文件名、日期范围、标签过滤
-- [ ] 照片删除（移至回收站，不立即删除文件）
+- [ ] Create / delete albums
+- [ ] Drag photos into albums
+- [ ] Star ratings (1–5)
+- [ ] Tag management (add / remove)
+- [ ] Search by filename, date range, and tags
+- [ ] Delete to trash (soft delete, do not remove files immediately)
 
-**验收：** 可以管理相册、打标签、搜索过滤照片。
+**Acceptance:** Manage albums, tags, and search filters.
 
----
+## Phase 4 — Filters & Presets
 
-## 阶段 4 — 滤镜与预设
+- [ ] Design 5–10 filter presets (B&W, vintage, fresh, cinematic, …)
+- [ ] Implement filters with sharp tint/gamma/modulate combinations
+- [ ] Filter thumbnail previews in the editor sidebar
+- [ ] Save current adjustments as custom presets
 
-- [ ] 设计 5–10 款滤镜预设（黑白、复古、清新、电影感等）
-- [ ] 滤镜基于 sharp 的 tint/gamma/modulate 参数组合实现
-- [ ] 编辑器侧栏展示滤镜缩略图预览
-- [ ] 支持自定义保存当前调整为预设
+**Acceptance:** One-click filter presets in the editor.
 
-**验收：** 编辑器中可以一键应用滤镜预设。
+## Phase 5 — Export & Sharing
 
----
+- [ ] Single export: format (JPEG/PNG/WebP), quality, size
+- [ ] Batch export with unified settings
+- [ ] Watermark: text (font, position, opacity)
+- [ ] Copy to clipboard (paste straight into social apps)
+- [ ] Export history
 
-## 阶段 5 — 导出与分享
+**Acceptance:** Export photos with custom format/size, including batch.
 
-- [ ] 单张导出：选择格式（JPEG/PNG/WebP）、质量、尺寸
-- [ ] 批量导出：多选后统一设置参数导出
-- [ ] 水印：文字水印（字体、位置、透明度）
-- [ ] 一键复制到剪贴板（方便直接粘贴到社交媒体）
-- [ ] 导出历史记录
+## Phase 6 — Performance & Polish
 
-**验收：** 可以导出指定格式/尺寸的照片，支持批量。
+- [ ] Virtual scrolling for large libraries (>10k photos)
+- [ ] Lazy-loaded thumbnails
+- [ ] Background thumbnail generation queue
+- [ ] Startup optimization (DB indexes, cold start)
+- [ ] Keyboard shortcuts (arrows, Delete, E to edit)
+- [ ] Dark mode
 
----
+**Acceptance:** Smooth scrolling with 10k photos; startup < 2s.
 
-## 阶段 6 — 性能优化与体验打磨
+## Phase 7 — Packaging & Release
 
-- [ ] 大图库（>1 万张）虚拟滚动，避免 DOM 过多
-- [ ] 缩略图懒加载
-- [ ] 后台预生成缩略图队列
-- [ ] 启动速度优化（数据库索引、冷启动时间）
-- [ ] 快捷键支持（方向键翻页、Delete 删除、E 进入编辑）
-- [ ] 深色模式
+- [ ] macOS signing (Apple Developer certificate)
+- [ ] Windows signing (optional)
+- [ ] Auto-update (electron-updater)
+- [ ] Produce .dmg (macOS) and .exe (Windows)
+- [ ] Write user-facing README
 
-**验收：** 1 万张图库流畅滚动，启动时间 < 2 秒。
+**Acceptance:** Installable release packages run on clean machines.
 
----
-
-## 阶段 7 — 打包发布
-
-- [ ] 配置 macOS 签名（Apple Developer 证书）
-- [ ] 配置 Windows 签名（可选）
-- [ ] 自动更新（electron-updater）
-- [ ] 生成 .dmg（macOS）和 .exe 安装包（Windows）
-- [ ] 写用户说明文档 README
-
-**验收：** 可安装的正式安装包，能在干净机器上运行。
-
----
-
-## 当前优先级
+## Current Priority
 
 ```
-阶段 0 → 阶段 1 → 阶段 2 → 阶段 3 → 阶段 4 → 阶段 5 → 阶段 6 → 阶段 7
+Phase 0 (done) → Phase 1 (done) → Phase 1.5 (i18n, next minor v0.2) → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7
 ```
-
-先做阶段 0，把项目骨架搭起来，然后再逐步推进功能。
