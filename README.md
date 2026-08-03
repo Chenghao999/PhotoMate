@@ -1,4 +1,4 @@
-# PhotoMate
+# 📷 PhotoMate
 
 > English · [简体中文](README.zh-CN.md)
 
@@ -6,7 +6,7 @@ PhotoMate is a cross-platform (Windows / macOS) desktop photo management and edi
 
 > **Next minor release (v0.2): multi-language UI** — English by default, with Chinese available, powered by i18next. Both this README and the development docs are maintained bilingually.
 
-## Features
+## ✨ Features
 
 - **Photo library** — scan local folders recursively, import `.jpg` / `.png` / `.heic` / `.webp` / `.tiff` / `.avif`, read EXIF metadata (capture time, dimensions), and cache 200px thumbnails locally with SQLite.
 - **Library browsing** — grid view grouped by date, full-screen Lightbox with keyboard navigation.
@@ -14,7 +14,7 @@ PhotoMate is a cross-platform (Windows / macOS) desktop photo management and edi
 - **Image editor** *(in progress)* — crop, rotate, adjust brightness/contrast/saturation, and filters, non-destructive editing.
 - **Export & share** *(planned)* — export as JPEG/PNG/WebP, watermark, batch export, copy to clipboard.
 
-## Tech Stack
+## 🛠️ Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
@@ -27,14 +27,14 @@ PhotoMate is a cross-platform (Windows / macOS) desktop photo management and edi
 | Database | better-sqlite3 (SQLite, local) |
 | Packaging | electron-builder (.dmg / .exe) |
 
-## Getting Started
+## 🚀 Getting Started
 
-### Prerequisites
+### ✅ Prerequisites
 
 - Node.js >= 20
 - pnpm >= 9 (or npm >= 10)
 
-### Install & Run
+### ▶️ Install & Run
 
 ```bash
 git clone https://github.com/Chenghao999/PhotoMate.git
@@ -43,7 +43,7 @@ pnpm install
 pnpm dev
 ```
 
-### Build & Package
+### 📦 Build & Package
 
 ```bash
 pnpm build          # type-safe production build
@@ -58,7 +58,7 @@ Notes:
 - **Windows**: building the NSIS `.exe` locally requires [Wine](https://www.winehq.org/) (`brew install --cask wine-stable`). The easiest way is to let CI build it: push a `v*` tag (see below).
 - **No Apple developer account?** `dist:mac` ad-hoc signs the app (`sign:mac`) and clears the quarantine attribute, so you can open the app on your own Mac. To sign/notarize for everyone, add the certificate secrets (`CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_*`) — see DEVELOPMENT.md → Code Signing.
 
-### Automatic Releases
+### 🔄 Automatic Releases
 
 Pushing a version tag triggers CI to build installers for both platforms and create a GitHub Release:
 
@@ -69,7 +69,7 @@ git push origin v0.2.0
 
 See `.github/workflows/release.yml` for details. Releases are unsigned for now; signing/notarization is planned for v1.0.
 
-## Project Structure
+## 📁 Project Structure
 
 ```
 PhotoMate/
@@ -98,12 +98,12 @@ PhotoMate/
 └── ...
 ```
 
-## Documentation
+## 📚 Documentation
 
 - [Development Guide (English)](DEVELOPMENT.md) · [开发文档（中文）](DEVELOPMENT.zh-CN.md)
 - [Task Plan (English)](TASKS.md) · [任务计划（中文）](TASKS.zh-CN.md)
 
-## Roadmap
+## 🗺️ Roadmap
 
 | Version | Goal |
 |---------|------|
@@ -114,6 +114,6 @@ PhotoMate/
 | v0.5 | Export & sharing |
 | v1.0 | Filter presets, batch operations, performance |
 
-## License
+## 📄 License
 
 [MIT](LICENSE)

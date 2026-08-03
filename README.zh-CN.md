@@ -1,4 +1,4 @@
-# PhotoMate
+# 📷 PhotoMate
 
 > [English](README.md) · 简体中文
 
@@ -6,7 +6,7 @@ PhotoMate 是一款基于 **Electron + React + TypeScript** 的跨平台（Windo
 
 > **下一个小版本（v0.2）：多语言界面** —— 默认英文，支持中文，基于 i18next 实现。README 与开发文档均提供中英双语。
 
-## 功能特性
+## ✨ 功能特性
 
 - **图库管理** — 递归扫描本地文件夹，导入 `.jpg` / `.png` / `.heic` / `.webp` / `.tiff` / `.avif`，读取 EXIF（拍摄时间、尺寸），用 sharp 生成 200px 缩略图缓存，SQLite 记录元数据。
 - **图库浏览** — 按日期分组的网格展示，全屏 Lightbox 预览并支持键盘翻页。
@@ -14,7 +14,7 @@ PhotoMate 是一款基于 **Electron + React + TypeScript** 的跨平台（Windo
 - **图片编辑** *(开发中)* — 裁剪、旋转、亮度/对比度/饱和度调整、滤镜，非破坏性编辑。
 - **导出与分享** *(规划中)* — 导出为 JPEG/PNG/WebP、水印、批量导出、一键复制到剪贴板。
 
-## 技术栈
+## 🛠️ 技术栈
 
 | 层级 | 技术 |
 |------|------|
@@ -27,14 +27,14 @@ PhotoMate 是一款基于 **Electron + React + TypeScript** 的跨平台（Windo
 | 数据库 | better-sqlite3（本地 SQLite） |
 | 打包 | electron-builder（.dmg / .exe） |
 
-## 快速开始
+## 🚀 快速开始
 
-### 环境要求
+### ✅ 环境要求
 
 - Node.js >= 20
 - pnpm >= 9（或 npm >= 10）
 
-### 安装与运行
+### ▶️ 安装与运行
 
 ```bash
 git clone https://github.com/Chenghao999/PhotoMate.git
@@ -43,7 +43,7 @@ pnpm install
 pnpm dev
 ```
 
-### 构建与打包
+### 📦 构建与打包
 
 ```bash
 pnpm build          # 生产构建
@@ -58,7 +58,7 @@ pnpm dist:win       # 打包 Windows（.exe，NSIS）
 - **Windows**：本机打包 NSIS `.exe` 需要安装 [Wine](https://www.winehq.org/)（`brew install --cask wine-stable`）；最简单的方式是让 CI 构建——推送 `v*` 标签即可（见下）。
 - **没有 Apple 开发者账号？** `dist:mac` 会对应用做 ad-hoc 签名（`sign:mac`）并清除隔离属性，你可以在自己的 Mac 上正常打开。要面向所有人正式签名/公证，配置证书 secrets（`CSC_LINK`、`CSC_KEY_PASSWORD`、`APPLE_*`）即可——见 DEVELOPMENT.md → 代码签名与公证。
 
-### 自动发布
+### 🔄 自动发布
 
 推送版本标签即可触发 CI 自动构建双平台安装包并生成 GitHub Release：
 
@@ -69,7 +69,7 @@ git push origin v0.2.0
 
 详见 `.github/workflows/release.yml`。当前安装包未签名，签名与公证计划在 v1.0 完成。
 
-## 项目结构
+## 📁 项目结构
 
 ```
 PhotoMate/
@@ -98,12 +98,12 @@ PhotoMate/
 └── ...
 ```
 
-## 文档
+## 📚 文档
 
 - [Development Guide（English）](DEVELOPMENT.md) · [开发文档](DEVELOPMENT.zh-CN.md)
 - [Task Plan（English）](TASKS.md) · [任务计划](TASKS.zh-CN.md)
 
-## 里程碑
+## 🗺️ 里程碑
 
 | 版本 | 目标 |
 |------|------|
@@ -114,6 +114,6 @@ PhotoMate/
 | v0.5 | 导出与分享 |
 | v1.0 | 滤镜预设、批量操作、性能优化 |
 
-## 许可证
+## 📄 许可证
 
 [MIT](LICENSE)
