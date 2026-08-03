@@ -132,8 +132,8 @@ Shipped in the **next minor version (v0.2)**:
 
 ```bash
 # Prerequisites
-node >= 20
-pnpm >= 9 (or npm >= 10)
+node >= 22.13
+pnpm >= 11
 
 # Install
 git clone https://github.com/Chenghao999/PhotoMate.git

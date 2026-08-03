@@ -31,8 +31,8 @@ PhotoMate 是一款基于 **Electron + React + TypeScript** 的跨平台（Windo
 
 ### ✅ 环境要求
 
-- Node.js >= 20
-- pnpm >= 9（或 npm >= 10）
+- Node.js >= 22.13
+- pnpm >= 11
 
 ### ▶️ 安装与运行
 

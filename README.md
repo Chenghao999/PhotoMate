@@ -31,8 +31,8 @@ PhotoMate is a cross-platform (Windows / macOS) desktop photo management and edi
 
 ### ✅ Prerequisites
 
-- Node.js >= 20
-- pnpm >= 9 (or npm >= 10)
+- Node.js >= 22.13
+- pnpm >= 11
 
 ### ▶️ Install & Run
 

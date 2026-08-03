@@ -132,8 +132,8 @@ gps:chooseOutputDir 打开目录选择对话框
 
 ```bash
 # 依赖
-node >= 20
-pnpm >= 9（或 npm >= 10）
+node >= 22.13
+pnpm >= 11
 
 # 安装
 git clone https://github.com/Chenghao999/PhotoMate.git

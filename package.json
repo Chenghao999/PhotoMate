@@ -2,7 +2,11 @@
   "name": "photomate",
   "version": "0.2.0",
   "description": "跨平台照片管理与编辑应用",
+  "packageManager": "pnpm@11.18.0",
   "main": "out/main/main.js",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
