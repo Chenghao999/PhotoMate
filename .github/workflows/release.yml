@@ -39,17 +39,21 @@ jobs:
         run: pnpm build
 
       - name: Import Apple certificate (macOS only, optional)
-        if: matrix.os == 'macos-latest' && secrets.CSC_LINK != ''
+        if: matrix.os == 'macos-latest'
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
         run: |
-          echo "$CSC_LINK" | base64 --decode > /tmp/cert.p12
-          security create-keychain -p temp build.keychain
-          security default-keychain -s build.keychain
-          security unlock-keychain -p temp build.keychain
-          security import /tmp/cert.p12 -k build.keychain -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productsign
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k temp build.keychain
+          if [ -n "$CSC_LINK" ]; then
+            echo "$CSC_LINK" | base64 --decode > /tmp/cert.p12
+            security create-keychain -p temp build.keychain
+            security default-keychain -s build.keychain
+            security unlock-keychain -p temp build.keychain
+            security import /tmp/cert.p12 -k build.keychain -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productsign
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k temp build.keychain
+          else
+            echo "No CSC_LINK secret; skipping certificate import."
+          fi
 
       - name: Package & publish (macOS)
         if: matrix.os == 'macos-latest'
