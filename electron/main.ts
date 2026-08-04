@@ -1,9 +1,9 @@
 import { app, shell, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
-import { registerGpsHandlers } from './ipc/gps'
-import { registerLibraryHandlers } from './ipc/library'
 import { registerPhotoScheme, registerSchemePrivileges } from './protocol'
+import { bootstrap } from './app/bootstrap'
+import { modules } from './modules'
 
 registerSchemePrivileges()
 
@@ -46,8 +46,7 @@ app.whenReady().then(() => {
   })
 
   createWindow()
-  registerGpsHandlers()
-  registerLibraryHandlers()
+  bootstrap(modules)
   registerPhotoScheme()
 
   app.on('activate', function () {

@@ -74,19 +74,16 @@ git push origin v0.2.0
 
 ```
 PhotoMate/
+├── shared/                   # 跨进程共享契约（类型 / 常量 / 错误）
 ├── electron/                  # 主进程
 │   ├── main.ts                # 入口，窗口创建
-│   ├── preload.ts             # contextBridge API（window.photomate）
+│   ├── preload.ts             # 类型化 contextBridge API（实现 PhotomateApi）
 │   ├── protocol.ts            # photomate:// 自定义协议，提供本地图片
-│   ├── ipc/                   # IPC 处理器
-│   │   ├── gps.ts             # GPS 修复器
-│   │   ├── library.ts         # 图库 IPC 处理器
-│   │   └── editor.ts / export.ts   # （规划中）
-│   ├── library/
-│   │   └── scan.ts            # 扫描 / EXIF / 缩略图（纯逻辑）
-│   └── db/                    # SQLite
-│       ├── db.ts              # 连接（~/.photomate/photomate.db）
-│       └── schema.ts          # photos / albums / tags
+│   ├── app/                   # 模块上下文 + bootstrap
+│   ├── ipc/registry.ts        # 类型化 IPC 注册（契约驱动）
+│   ├── repositories/          # SQLite 数据访问
+│   ├── infra/                 # db / migrations / dialogs / exif / 缩略图
+│   └── modules/               # 功能模块（图库 / GPS / 未来的编辑器…）
 ├── src/renderer/              # React 渲染进程
 │   ├── pages/
 │   │   ├── Library/           # 网格 + 日期分组 + Lightbox
@@ -94,8 +91,10 @@ PhotoMate/
 │   │   ├── Settings/          # 语言切换
 │   │   └── Editor/            # （规划中）
 │   ├── i18n/                  # en-US / zh-CN 语言资源
-│   ├── store/                 # Zustand 状态
+│   ├── store/                 # Zustand 状态（library / gps）
+│   ├── api/client.ts          # window.photomate 类型化客户端
 │   └── styles/global.css
+├── tests/                     # vitest 单元测试
 └── ...
 ```
 
@@ -103,6 +102,8 @@ PhotoMate/
 
 - [Development Guide（English）](DEVELOPMENT.md) · [开发文档](DEVELOPMENT.zh-CN.md)
 - [Task Plan（English）](TASKS.md) · [任务计划](TASKS.zh-CN.md)
+- [Architecture Refactor Plan（English）](REFACTOR-PLAN.md) · [架构重构与开发规划](REFACTOR-PLAN.zh-CN.md)
+- [Manual Testing Guide（English）](TESTING.md) · [手动测试教程](TESTING.zh-CN.md)
 
 ## 🗺️ 里程碑
 

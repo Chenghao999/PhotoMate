@@ -1,4 +1,4 @@
-// 图库数据库 Schema
+// 图库数据库 Schema（v1）
 // 与 DEVELOPMENT.md 中的 Schema 保持一致，并补充缩略图/文件 mtime 字段
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS photos (

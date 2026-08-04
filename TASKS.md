@@ -36,6 +36,16 @@ Each phase ends with a runnable product. The current release (v0.2.0) ships the 
 
 **Acceptance:** The app opens in English by default; switching to Chinese updates the whole UI.
 
+## Phase 1.6 — Architecture Refactor (done, branch `refactor/modular-architecture`)
+
+- [x] `shared/` typed contract layer (domain types / constants / AppError / IPC channel map)
+- [x] Feature modules: library & gps (service + ipc adapter + module registry)
+- [x] Typed IPC bridge: `IpcRegistrar` + `PhotomateApi` preload + renderer client/stores
+- [x] DB schema versioning (`infra/migrations.ts`), input validation, error envelope
+- [x] vitest unit tests + contract self-check + CI test step
+
+**Acceptance:** renderer has zero magic-string channels; adding a feature = new module + one registry line (see REFACTOR-PLAN.md).
+
 ## Phase 2 — Image Editor
 
 - [ ] Integrate fabric.js and build the editor canvas

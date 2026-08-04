@@ -28,20 +28,22 @@ PhotoMate 是一款跨平台（Windows / macOS）桌面照片管理与编辑应�
 
 ```
 PhotoMate/
+├── shared/                   # 跨进程共享契约（无运行时依赖）
+│   ├── constants.ts          # IMAGE_EXTS / 缩略图尺寸 / 通道名常量
+│   ├── errors.ts             # AppError 错误契约（code / message / details）
+│   └── contracts/            # domain.ts / api.ts（PhotomateApi）/ ipc.ts（IpcHandlerMap）
 ├── electron/                  # 主进程
 │   ├── main.ts                # 入口，窗口创建
-│   ├── preload.ts             # contextBridge API（window.photomate）
+│   ├── preload.ts             # 类型化 contextBridge（实现 PhotomateApi）
 │   ├── protocol.ts            # photomate:// 自定义协议，提供本地图片
-│   ├── ipc/
-│   │   ├── gps.ts             # GPS 修复器
-│   │   ├── library.ts         # 图库 IPC 处理器
-│   │   ├── editor.ts          # 图片处理（待实现）
-│   │   └── export.ts          # 导出分享（待实现）
-│   ├── library/
-│   │   └── scan.ts            # 扫描 / EXIF / 缩略图（纯逻辑）
-│   └── db/
-│       ├── db.ts              # SQLite 连接（~/.photomate/photomate.db）
-│       └── schema.ts          # photos / albums / tags 表结构
+│   ├── app/                   # ModuleContext + bootstrap（模块注册表装配）
+│   ├── ipc/registry.ts        # 类型化 handle() + 错误信封 + 入参校验
+│   ├── repositories/          # 数据访问（photo.repository.ts：photos 表全部 SQL）
+│   ├── infra/                 # db / migrations / dialogs / exif / thumbnail / file-discovery
+│   └── modules/               # 功能模块（service + ipc + index）
+│       ├── index.ts           # 模块注册表 —— 新功能在此注册
+│       ├── library/           # 图库：扫描 / EXIF / 缩略图编排
+│       └── gps/               # GPS 修复器：服务 + IPC 适配
 ├── src/renderer/              # 渲染进程（React）
 │   ├── pages/
 │   │   ├── Library/           # 图库主页（网格、日期分组、Lightbox）
@@ -49,11 +51,13 @@ PhotoMate/
 │   │   ├── Settings/          # 设置（语言切换）
 │   │   └── Editor/            # 编辑器（待实现）
 │   ├── components/            # 通用组件
-│   ├── store/                 # Zustand 状态
+│   ├── store/                 # Zustand 状态（library / gps）
+│   ├── api/client.ts          # window.photomate 的类型化客户端
 │   ├── i18n/                  # 语言资源（en / zh-CN）
 │   ├── styles/global.css
-│   ├── env.d.ts               # window.photomate 类型声明
+│   ├── env.d.ts               # window.photomate: PhotomateApi
 │   └── main.tsx
+├── tests/                     # vitest 单元测试
 ├── package.json
 ├── electron.vite.config.ts
 └── tsconfig.json
@@ -157,6 +161,9 @@ pnpm dist:linux
 # 检查打包产物（dist / dist:mac 会自动运行）
 pnpm verify:dist
 
+# 单元测试（vitest）
+pnpm test
+
 # ad-hoc 签名 macOS 构建（无需开发者账号）
 pnpm sign:mac
 ```
@@ -189,7 +196,11 @@ export:single         （待实现）导出单张
 export:batch          （待实现）批量导出
 ```
 
-渲染进程通过 `contextBridge` 暴露的 `window.photomate.invoke(channel, ...args)` 调用。本地图片与缩略图通过自定义协议 `photomate://image/?p=<路径>` 提供（见 `electron/protocol.ts`），用 `window.photomate.fileUrl(path)` 生成地址。
+通道名、请求/响应类型、事件全部在 `shared/contracts/` 中定义一次（`IpcHandlerMap` / `PhotomateApi`）。渲染层调用 preload 暴露的类型化 API，例如 `window.photomate.library.scan()`、`window.photomate.gps.copyToTemp(...)`；主进程通过 `electron/ipc/registry.ts` 注册处理器，异常统一包装为 `AppError` 信封（`{ ok, data } | { ok: false, error }`）。主进程抛出的错误在渲染层以 `code: message` 形式呈现，并带 `code` 属性供分类处理。
+
+本地图片与缩略图通过自定义协议 `photomate://image/?p=<路径>` 提供（见 `electron/protocol.ts`），用 `window.photomate.fileUrl(path)` 生成地址。
+
+> 原生模块说明：`better-sqlite3` 按运行时 ABI 编译。`pnpm dev` / 打包会为 Electron 重编译，因此在系统 Node 下运行 `pnpm test` 时数据库测试会自动跳过（原生绑定无法加载时跳过；CI 使用 Node ABI 构建，会正常执行）。
 
 ## 数据库 Schema
 

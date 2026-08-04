@@ -17,6 +17,7 @@
     "dist:linux": "pnpm build && electron-builder --linux --publish never",
     "sign:mac": "bash scripts/sign-mac.sh",
     "verify:dist": "node scripts/verify-package.cjs",
+    "test": "vitest run",
     "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
@@ -46,7 +47,8 @@
     "electron-vite": "^2.3.0",
     "eslint": "^8.57.0",
     "typescript": "^5.5.2",
-    "vite": "^5.3.1"
+    "vite": "^5.3.1",
+    "vitest": "^3.2.7"
   },
   "dependencies": {
     "@electron-toolkit/tsconfig": "^2.0.0",

@@ -1,22 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localeTag } from '../../i18n'
-import { useLibraryStore, type Photo } from '../../store/library'
-
-interface DayGroup {
-  key: string
-  label: string
-  items: Photo[]
-}
-
-function sortableTime(p: Photo): string {
-  return p.takenAt ?? p.importedAt
-}
-
-function dayKey(iso: string): string {
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
-}
+import { useLibraryStore } from '../../store/library'
+import { dayKey, groupByDay, sortableTime } from '../../utils/dateGroup'
+import type { Photo } from '../../../../shared/contracts/domain'
 
 function dayLabel(iso: string, t: (key: string) => string): string {
   const d = new Date(iso)
@@ -36,21 +23,6 @@ function dayLabel(iso: string, t: (key: string) => string): string {
     weekday: 'long'
   })
   return prefix ? `${prefix}${base}` : base
-}
-
-function groupByDay(photos: Photo[], t: (key: string) => string): DayGroup[] {
-  const groups = new Map<string, Photo[]>()
-  for (const p of photos) {
-    const key = dayKey(sortableTime(p))
-    const list = groups.get(key)
-    if (list) list.push(p)
-    else groups.set(key, [p])
-  }
-  return [...groups.entries()].map(([key, items]) => ({
-    key,
-    label: dayLabel(items[0] ? sortableTime(items[0]) : new Date().toISOString(), t),
-    items
-  }))
 }
 
 function Lightbox(props: {
@@ -116,7 +88,13 @@ export default function Library(): React.JSX.Element {
     void load()
   }, [load])
 
-  const groups = useMemo(() => groupByDay(photos, t), [photos, t])
+  const groups = useMemo(
+    () =>
+      groupByDay(photos, (items) =>
+        dayLabel(items[0] ? sortableTime(items[0]) : new Date().toISOString(), t)
+      ),
+    [photos, t]
+  )
   let flatIndex = 0
 
   return (
