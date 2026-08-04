@@ -2,18 +2,7 @@ import { protocol, net } from 'electron'
 import * as fs from 'fs'
 import * as path from 'path'
 import { pathToFileURL } from 'url'
-
-const IMAGE_EXTS = new Set([
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.heic',
-  '.heif',
-  '.tiff',
-  '.tif',
-  '.webp',
-  '.avif'
-])
+import { IMAGE_EXTS } from '../shared/constants'
 
 // 在 app ready 之前注册协议特权
 export function registerSchemePrivileges(): void {

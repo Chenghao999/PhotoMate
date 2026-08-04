@@ -2,29 +2,8 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { localeTag } from '../../i18n'
-
-interface PhotoInfo {
-  path: string
-  filename: string
-  takenAt: string | null
-  lat: number | null
-  lon: number | null
-}
-
-interface Suggestion {
-  path: string
-  filename: string
-  takenAt: string | null
-  lat: number
-  lon: number
-  diff: number
-}
-
-interface ScanResult {
-  folder: string
-  noGps: PhotoInfo[]
-  withGps: PhotoInfo[]
-}
+import { useGpsStore } from '../../store/gps'
+import type { GpsPhoto, GpsSuggestion } from '../../../../shared/contracts/domain'
 
 function fmtTime(iso: string | null, t: (key: string) => string): string {
   if (!iso) return t('gps.noTime')
@@ -45,66 +24,50 @@ function fmtDiff(ms: number, t: TFunction): string {
 
 export default function GpsFixer(): React.JSX.Element {
   const { t } = useTranslation()
-  const [scanning, setScanning] = useState(false)
-  const [scan, setScan] = useState<ScanResult | null>(null)
-  const [selected, setSelected] = useState<PhotoInfo | null>(null)
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([])
-  const [outputDir, setOutputDir] = useState<string>('')
-  const [status, setStatus] = useState<string>('')
-  const [processing, setProcessing] = useState(false)
+  const {
+    scanning,
+    result,
+    selected,
+    suggestions,
+    outputDir,
+    processing,
+    error,
+    scan,
+    select,
+    chooseOutputDir,
+    apply
+  } = useGpsStore()
+  const [status, setStatus] = useState('')
 
   async function doScan() {
-    setScanning(true)
     setStatus('')
-    setScan(null)
-    setSelected(null)
-    const result = await window.photomate.invoke('gps:scan')
-    setScanning(false)
-    if (!result) return
-    setScan(result as ScanResult)
-    const r = result as ScanResult
-    setStatus(
-      t('gps.scanDone', {
-        total: r.noGps.length + r.withGps.length,
-        noGps: r.noGps.length
-      })
-    )
-  }
-
-  async function selectPhoto(photo: PhotoInfo) {
-    setSelected(photo)
-    setStatus('')
-    if (!scan) return
-    const suggs = await window.photomate.invoke('gps:suggest', photo.takenAt, scan.withGps)
-    setSuggestions(suggs as Suggestion[])
-  }
-
-  async function chooseOutputDir() {
-    const dir = await window.photomate.invoke('gps:chooseOutputDir')
-    if (dir) setOutputDir(dir as string)
-  }
-
-  async function applyGps(donor: Suggestion, mode: 'inPlace' | 'toTemp') {
-    if (!selected) return
-    setProcessing(true)
-    setStatus('')
-    try {
-      if (mode === 'inPlace') {
-        await window.photomate.invoke('gps:copyInPlace', selected.path, donor.lat, donor.lon)
-        setStatus(t('gps.writtenInPlace', { name: selected.filename }))
-      } else {
-        const res = await window.photomate.invoke('gps:copyToTemp', selected.path, donor.lat, donor.lon, outputDir || undefined) as { ok: boolean; destPath: string; outDir: string }
-        setStatus(t('gps.savedCopy', { path: res.destPath }))
-        if (!outputDir) setOutputDir(res.outDir)
-      }
-      // Remove from noGps list
-      setScan((prev) => prev ? { ...prev, noGps: prev.noGps.filter((p) => p.path !== selected!.path) } : prev)
-      setSelected(null)
-      setSuggestions([])
-    } catch (e: unknown) {
-      setStatus(t('gps.error', { message: e instanceof Error ? e.message : String(e) }))
+    const scanResult = await scan()
+    if (scanResult) {
+      setStatus(
+        t('gps.scanDone', {
+          total: scanResult.noGps.length + scanResult.withGps.length,
+          noGps: scanResult.noGps.length
+        })
+      )
     }
-    setProcessing(false)
+  }
+
+  async function onSelect(photo: GpsPhoto) {
+    setStatus('')
+    await select(photo)
+  }
+
+  async function applyGps(donor: GpsSuggestion, mode: 'inPlace' | 'toTemp') {
+    const target = selected
+    if (!target) return
+    setStatus('')
+    const res = await apply(mode, donor)
+    if (!res) return
+    if (mode === 'inPlace') {
+      setStatus(t('gps.writtenInPlace', { name: target.filename }))
+    } else {
+      setStatus(t('gps.savedCopy', { path: res.destPath ?? '' }))
+    }
   }
 
   return (
@@ -117,25 +80,26 @@ export default function GpsFixer(): React.JSX.Element {
         <div className="output-row">
           <span className="label">{t('gps.outputDirLabel')}</span>
           <span className="output-path">{outputDir || t('gps.outputDefault')}</span>
-          <button onClick={chooseOutputDir}>{t('gps.change')}</button>
+          <button onClick={() => void chooseOutputDir()}>{t('gps.change')}</button>
         </div>
       </div>
 
-      {status && <div className="gps-status">{status}</div>}
+      {error && <div className="gps-status">{t('gps.error', { message: error })}</div>}
+      {!error && status && <div className="gps-status">{status}</div>}
 
-      {scan && (
+      {result && (
         <div className="gps-body">
           <div className="gps-panel">
             <div className="panel-header">
-              {t('gps.noGpsCount', { count: scan.noGps.length })}
+              {t('gps.noGpsCount', { count: result.noGps.length })}
             </div>
             <ul className="photo-list">
-              {scan.noGps.length === 0 && <li className="empty">{t('gps.allHaveGps')}</li>}
-              {scan.noGps.map((p) => (
+              {result.noGps.length === 0 && <li className="empty">{t('gps.allHaveGps')}</li>}
+              {result.noGps.map((p) => (
                 <li
                   key={p.path}
                   className={selected?.path === p.path ? 'active' : ''}
-                  onClick={() => selectPhoto(p)}
+                  onClick={() => onSelect(p)}
                 >
                   <span className="fname">{p.filename}</span>
                   <span className="time">{fmtTime(p.takenAt, t)}</span>
@@ -160,7 +124,9 @@ export default function GpsFixer(): React.JSX.Element {
                     <span className="fname">{s.filename}</span>
                     <span className="time">{fmtTime(s.takenAt, t)}</span>
                     <span className="diff">{t('gps.diffBy', { diff: fmtDiff(s.diff, t) })}</span>
-                    <span className="coords">{s.lat.toFixed(5)}, {s.lon.toFixed(5)}</span>
+                    <span className="coords">
+                      {s.lat.toFixed(5)}, {s.lon.toFixed(5)}
+                    </span>
                   </div>
                   <div className="sug-actions">
                     <button

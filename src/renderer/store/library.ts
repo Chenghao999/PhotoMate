@@ -1,30 +1,12 @@
 import { create } from 'zustand'
-
-export interface Photo {
-  id: string
-  path: string
-  filename: string
-  width: number | null
-  height: number | null
-  size: number
-  takenAt: string | null
-  importedAt: string
-  rating: number
-  thumbnailPath: string | null
-}
-
-export interface ScanSummary {
-  folder: string
-  total: number
-  added: number
-  updated: number
-}
+import { client } from '../api/client'
+import type { Photo, ProgressPayload } from '../../../shared/contracts/domain'
 
 interface LibraryState {
   photos: Photo[]
   folder: string | null
   scanning: boolean
-  progress: { done: number; total: number } | null
+  progress: ProgressPayload | null
   error: string
   scan: () => Promise<void>
   load: () => Promise<void>
@@ -40,9 +22,8 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   scan: async () => {
     set({ scanning: true, progress: null, error: '' })
     try {
-      const res = await window.photomate.invoke('library:scan')
-      if (res) {
-        const summary = res as ScanSummary
+      const summary = await client.library.scan()
+      if (summary) {
         set({ folder: summary.folder })
         await get().load()
       }
@@ -55,8 +36,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   load: async () => {
     try {
-      const photos = await window.photomate.invoke('library:getPhotos')
-      set({ photos: photos as Photo[] })
+      set({ photos: await client.library.getPhotos() })
     } catch (e) {
       set({ error: e instanceof Error ? e.message : String(e) })
     }
@@ -64,6 +44,6 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 }))
 
 // 扫描进度事件（主进程按批次推送）
-window.photomate.on('library:progress', (done, total) => {
-  useLibraryStore.setState({ progress: { done: done as number, total: total as number } })
+client.on('library:progress', (progress) => {
+  useLibraryStore.setState({ progress })
 })
