@@ -103,6 +103,7 @@ PhotoMate/
 - [Development Guide（English）](DEVELOPMENT.md) · [开发文档](DEVELOPMENT.zh-CN.md)
 - [Task Plan（English）](TASKS.md) · [任务计划](TASKS.zh-CN.md)
 - [Architecture Refactor Plan（English）](REFACTOR-PLAN.md) · [架构重构与开发规划](REFACTOR-PLAN.zh-CN.md)
+- [Manual Testing Guide（English）](TESTING.md) · [手动测试教程](TESTING.zh-CN.md)
 
 ## 🗺️ 里程碑
 
