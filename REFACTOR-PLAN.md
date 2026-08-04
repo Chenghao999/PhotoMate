@@ -2,7 +2,7 @@
 
 > English · [简体中文](REFACTOR-PLAN.zh-CN.md)
 >
-> Status: Planning document (v0.1) — implementation has not started
+> Status: Planning document (v0.1); phases A–F implemented on `refactor/modular-architecture` (2026-08-04, incl. tests & CI)
 >
 > Related docs: [Development Guide](DEVELOPMENT.md) · [Task Plan](TASKS.md)
 

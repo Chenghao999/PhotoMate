@@ -2,7 +2,7 @@
 
 > 简体中文 · [English](REFACTOR-PLAN.md)
 >
-> 状态：规划文档（v0.1），尚未开始实施
+> 状态：规划文档（v0.1）；阶段 A–F 已于 2026-08-04 在 `refactor/modular-architecture` 分支实施完成（含测试与 CI）
 >
 > 关联文档：[开发文档](DEVELOPMENT.zh-CN.md) · [任务计划](TASKS.zh-CN.md)
 

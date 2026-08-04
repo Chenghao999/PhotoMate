@@ -36,6 +36,16 @@
 
 **验收：** 应用默认以英文打开；切换中文后整个界面更新。
 
+## 阶段 1.6 — 架构重构（已完成，分支 `refactor/modular-architecture`）
+
+- [x] `shared/` 类型化契约层（领域类型 / 常量 / AppError / IPC 通道映射）
+- [x] 功能模块化：图库与 GPS（service + ipc 适配 + 模块注册表）
+- [x] 类型化 IPC 桥：`IpcRegistrar` + `PhotomateApi` preload + 渲染层 client/store
+- [x] 数据库版本迁移（`infra/migrations.ts`）、入参校验、错误信封
+- [x] vitest 单元测试 + 契约自检 + CI 测试步骤
+
+**验收：** 渲染层无魔数字符串通道；新增功能 = 新建模块 + 注册表一行（详见 REFACTOR-PLAN.zh-CN.md）。
+
 ## 阶段 2 — 图片编辑器
 
 - [ ] 集成 fabric.js，搭建编辑器画布

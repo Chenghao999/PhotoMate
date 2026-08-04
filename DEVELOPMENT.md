@@ -28,20 +28,22 @@ PhotoMate is a cross-platform (Windows / macOS) desktop photo management and edi
 
 ```
 PhotoMate/
+├── shared/                   # Cross-process typed contracts (no runtime deps)
+│   ├── constants.ts          # IMAGE_EXTS / thumbnail sizes / channel names
+│   ├── errors.ts             # AppError contract (code / message / details)
+│   └── contracts/            # domain.ts / api.ts (PhotomateApi) / ipc.ts (IpcHandlerMap)
 ├── electron/                  # Main process
 │   ├── main.ts                # Entry, window creation
-│   ├── preload.ts             # contextBridge API (window.photomate)
+│   ├── preload.ts             # Typed contextBridge API (implements PhotomateApi)
 │   ├── protocol.ts            # photomate:// custom scheme for local images
-│   ├── ipc/
-│   │   ├── gps.ts             # GPS Fixer
-│   │   ├── library.ts         # Library IPC handlers
-│   │   ├── editor.ts          # Image processing (planned)
-│   │   └── export.ts          # Export & share (planned)
-│   ├── library/
-│   │   └── scan.ts            # Scan / EXIF / thumbnails (pure logic)
-│   └── db/
-│       ├── db.ts              # SQLite connection (~/.photomate/photomate.db)
-│       └── schema.ts          # photos / albums / tags schema
+│   ├── app/                   # ModuleContext + bootstrap (module registry wiring)
+│   ├── ipc/registry.ts        # Typed handle() + error envelope + input guards
+│   ├── repositories/          # Data access (photo.repository.ts: all photos SQL)
+│   ├── infra/                 # db / migrations / dialogs / exif / thumbnail / file-discovery
+│   └── modules/               # Feature modules (service + ipc + index)
+│       ├── index.ts           # Module registry — new features register here
+│       ├── library/           # Library: scan / EXIF / thumbnails orchestration
+│       └── gps/               # GPS Fixer service + IPC adapter
 ├── src/renderer/              # Renderer (React)
 │   ├── pages/
 │   │   ├── Library/           # Library home (grid, date groups, Lightbox)
@@ -49,11 +51,13 @@ PhotoMate/
 │   │   ├── Settings/          # Settings (language switcher)
 │   │   └── Editor/            # Editor (planned)
 │   ├── components/            # Shared components
-│   ├── store/                 # Zustand stores
+│   ├── store/                 # Zustand stores (library / gps)
+│   ├── api/client.ts          # Typed client over window.photomate
 │   ├── i18n/                  # i18n resources (en / zh-CN)
 │   ├── styles/global.css
-│   ├── env.d.ts               # window.photomate typings
+│   ├── env.d.ts               # window.photomate: PhotomateApi
 │   └── main.tsx
+├── tests/                     # vitest unit tests
 ├── package.json
 ├── electron.vite.config.ts
 └── tsconfig.json
@@ -157,6 +161,9 @@ pnpm dist:linux
 # Verify the packaged app (runs automatically with dist/dist:mac)
 pnpm verify:dist
 
+# Unit tests (vitest)
+pnpm test
+
 # Ad-hoc sign the macOS build (no developer account needed)
 pnpm sign:mac
 ```
@@ -189,7 +196,11 @@ export:single          (planned) Export single photo
 export:batch           (planned) Batch export
 ```
 
-The renderer calls `window.photomate.invoke(channel, ...args)`. Local images and thumbnails are served through the custom `photomate://image/?p=<path>` scheme (see `electron/protocol.ts`); use `window.photomate.fileUrl(path)` to build a URL.
+Channel names, request/response types, and events are defined once in `shared/contracts/` (`IpcHandlerMap` / `PhotomateApi`). The renderer calls the typed API exposed by preload, e.g. `window.photomate.library.scan()`, `window.photomate.gps.copyToTemp(...)`; the main process registers handlers through `electron/ipc/registry.ts`, which wraps errors into the `AppError` envelope (`{ ok, data } | { ok: false, error }`). Errors from main arrive as `code: message` with a `code` property for classification.
+
+Local images and thumbnails are served through the custom `photomate://image/?p=<path>` scheme (see `electron/protocol.ts`); use `window.photomate.fileUrl(path)` to build a URL.
+
+> Native-module note: `better-sqlite3` is compiled per runtime ABI. `pnpm dev` / packaging rebuilds it for Electron, so `pnpm test` under system Node may skip the database tests (they auto-skip when the native binding cannot load; CI runs them with the Node-ABI build).
 
 ## Database Schema
 

@@ -74,19 +74,16 @@ See `.github/workflows/release.yml` for details. Releases are unsigned for now; 
 
 ```
 PhotoMate/
+├── shared/                   # Cross-process typed contracts (types / constants / errors)
 ├── electron/                  # Main process
 │   ├── main.ts                # Entry, window creation
-│   ├── preload.ts             # contextBridge API (window.photomate)
+│   ├── preload.ts             # Typed contextBridge API (implements PhotomateApi)
 │   ├── protocol.ts            # photomate:// custom scheme for local images
-│   ├── ipc/                   # IPC handlers
-│   │   ├── gps.ts             # GPS Fixer
-│   │   ├── library.ts         # Library IPC handlers
-│   │   └── editor.ts / export.ts   # (planned)
-│   ├── library/
-│   │   └── scan.ts            # Scan / EXIF / thumbnails (pure logic)
-│   └── db/                    # SQLite
-│       ├── db.ts              # Connection (~/.photomate/photomate.db)
-│       └── schema.ts          # photos / albums / tags
+│   ├── app/                   # Module context + bootstrap
+│   ├── ipc/registry.ts        # Typed IPC registration (contract-driven)
+│   ├── repositories/          # SQLite data access
+│   ├── infra/                 # db / migrations / dialogs / exif / thumbnails
+│   └── modules/               # Feature modules (library / gps / future editor…)
 ├── src/renderer/              # React renderer
 │   ├── pages/
 │   │   ├── Library/           # Grid + date groups + Lightbox
@@ -94,8 +91,10 @@ PhotoMate/
 │   │   ├── Settings/          # Language switcher
 │   │   └── Editor/            # (planned)
 │   ├── i18n/                  # en-US / zh-CN resources
-│   ├── store/                 # Zustand stores
+│   ├── store/                 # Zustand stores (library / gps)
+│   ├── api/client.ts          # Typed client over window.photomate
 │   └── styles/global.css
+├── tests/                     # vitest unit tests
 └── ...
 ```
 
