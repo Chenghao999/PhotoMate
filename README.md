@@ -2,6 +2,9 @@
 
 > English · [简体中文](README.zh-CN.md)
 
+> [!NOTE]
+> The GPS repair feature has been superseded by [gpscopy](https://github.com/Chenghao999/gpscopy) — a lightweight cross-platform CLI for copying GPS coordinates from photos that have them to photos that don't (supports Sony ARW/HIF, JPEG, iPhone HEIC/HEIF and other RAW). PhotoMate is kept as-is for reference.
+
 PhotoMate is a cross-platform (Windows / macOS) desktop photo management and editing app built with **Electron + React + TypeScript**. It helps you import, organize, browse, edit, and export photos from your local disk.
 
 > **Current release (v0.2.0): multi-language UI** — English by default, with Chinese available, powered by i18next. Both this README and the development docs are maintained bilingually.
