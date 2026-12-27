@@ -2,6 +2,9 @@
 
 > [English](README.md) · 简体中文
 
+> [!NOTE]
+> GPS 修复功能已由 [gpscopy](https://github.com/Chenghao999/gpscopy) 替代 —— 一个轻量的跨平台命令行工具，用于从带 GPS 的照片读取坐标并批量写入缺少 GPS 的照片（支持 Sony ARW/HIF、JPEG、iPhone HEIC/HEIF 及其他 RAW）。PhotoMate 保持现状，仅作保留参考。
+
 PhotoMate 是一款基于 **Electron + React + TypeScript** 的跨平台（Windows / macOS）桌面照片管理与编辑应用，帮助你从本地磁盘导入、整理、浏览、编辑和导出照片。
 
 > **当前版本（v0.2.0）：多语言界面** —— 默认英文，支持中文，基于 i18next 实现。README 与开发文档均提供中英双语。
