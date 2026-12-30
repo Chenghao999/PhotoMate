@@ -1,5 +1,7 @@
 # 📷 PhotoMate
 
+[![GitHub stars](https://img.shields.io/github/stars/Chenghao999/PhotoMate.svg)](https://github.com/Chenghao999/PhotoMate/stargazers)
+
 > English · [简体中文](README.zh-CN.md)
 
 > [!NOTE]
